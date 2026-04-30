@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Intuition Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <link rel="manifest" id="pwa-manifest">
+    <meta name="theme-color" content="#09090b">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #09090b; color: #fafafa; overflow: hidden; height: 100vh; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .feedback-overlay { backdrop-filter: blur(16px); transition: all 0.3s ease; }
+        .btn-press:active { transform: scale(0.94); }
+        .constraint-blur { filter: blur(10px); transition: filter 0.2s; cursor: pointer; }
+        .constraint-blur:active { filter: blur(0); }
+        /* Style for rendered math to ensure it fits dark mode */
+        mjx-container { color: #60a5fa !important; font-size: 110% !important; }
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <header class="p-4 flex justify-between items-center bg-zinc-950 border-b border-zinc-800 shrink-0">
+        <div class="flex items-center gap-2">
+            <div class="bg-blue-600 p-1.5 rounded-lg"><i data-lucide="zap" class="text-white w-4 h-4 fill-white"></i></div>
+            <span class="font-black text-sm tracking-widest uppercase">Intuition<span class="text-blue-500">Master</span></span>
+        </div>
+        <div class="flex gap-4">
+            <div class="text-right">
+                <p class="text-[9px] font-bold text-zinc-500 uppercase">Streak</p>
+                <p id="streak-count" class="text-lg font-black text-orange-500 leading-none">0</p>
+            </div>
+            <div class="text-right">
+                <p class="text-[9px] font-bold text-zinc-500 uppercase">Best</p>
+                <p id="high-score" class="text-lg font-black text-zinc-400 leading-none">0</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 relative overflow-hidden flex flex-col p-4">
+        <div id="problem-card" class="bg-zinc-900 border border-zinc-800 rounded-[2.5rem] p-6 flex-1 flex flex-col shadow-2xl overflow-hidden">
+            <div class="flex justify-between items-center mb-4 shrink-0">
+                <div id="prob-difficulty" class="text-[10px] font-black px-2 py-1 bg-zinc-800 text-zinc-400 rounded tracking-widest uppercase">CF 1600</div>
+                <div class="text-zinc-700"><i data-lucide="info" class="w-4 h-4"></i></div>
+            </div>
+            
+            <h1 id="prob-title" class="text-xl font-extrabold mb-4 leading-tight text-white">Title</h1>
+            
+            <div class="flex-1 overflow-y-auto hide-scrollbar text-zinc-400 text-sm leading-relaxed" id="prob-desc">
+                </div>
+
+            <div class="mt-4 pt-4 border-t border-zinc-800/50 shrink-0">
+                <p class="text-[10px] uppercase font-black text-zinc-600 mb-2">Constraints (Hold)</p>
+                <div id="prob-constraints" class="constraint-blur bg-black/40 p-4 rounded-2xl text-xs font-mono text-blue-400 border border-zinc-800">
+                    </div>
+            </div>
+        </div>
+
+        <div id="feedback-ui" class="hidden absolute inset-0 feedback-overlay z-20 flex flex-col justify-end p-4">
+            <div class="bg-zinc-950 border border-zinc-800 p-8 rounded-[3rem] shadow-2xl w-full">
+                <div id="feedback-status" class="mb-6 text-4xl font-black"></div>
+                <div class="space-y-4 mb-8">
+                    <div>
+                        <p class="text-[10px] uppercase font-bold text-zinc-600 mb-2">Patterns</p>
+                        <div id="correct-tags" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div>
+                        <p id="solution-tip" class="text-lg font-medium text-white italic"></p>
+                    </div>
+                </div>
+                <button onclick="nextProblem()" class="w-full bg-white text-black font-black py-5 rounded-2xl text-lg btn-press">NEXT</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="p-4 bg-zinc-950 border-t border-zinc-900 grid grid-cols-4 gap-2 shrink-0">
+        <button onclick="checkAnswer('DP')" class="bg-zinc-900 border border-zinc-800 p-3 rounded-2xl flex flex-col items-center btn-press">
+            <i data-lucide="layers" class="w-4 h-4 text-purple-500 mb-1"></i>
+            <span class="text-[8px] font-bold">DP</span>
+        </button>
+        <button onclick="checkAnswer('Greedy')" class="bg-zinc-900 border border-zinc-800 p-3 rounded-2xl flex flex-col items-center btn-press">
+            <i data-lucide="zap" class="w-4 h-4 text-emerald-500 mb-1"></i>
+            <span class="text-[8px] font-bold">GREEDY</span>
+        </button>
+        <button onclick="checkAnswer('Binary Search')" class="bg-zinc-900 border border-zinc-800 p-3 rounded-2xl flex flex-col items-center btn-press">
+            <i data-lucide="search" class="w-4 h-4 text-blue-500 mb-1"></i>
+            <span class="text-[8px] font-bold">BINARY</span>
+        </button>
+        <button onclick="checkAnswer('Graphs')" class="bg-zinc-900 border border-zinc-800 p-3 rounded-2xl flex flex-col items-center btn-press">
+            <i data-lucide="share-2" class="w-4 h-4 text-red-500 mb-1"></i>
+            <span class="text-[8px] font-bold">GRAPHS</span>
+        </button>
+        <button onclick="checkAnswer('Math')" class="bg-zinc-900 border border-zinc-800 p-3 rounded-2xl flex flex-col items-center btn-press">
+            <i data-lucide="variable" class="w-4 h-4 text-pink-500 mb-1"></i>
+            <span class="text-[8px] font-bold">MATH</span>
+        </button>
+        <button onclick="checkAnswer('Two Pointers')" class="bg-zinc-900 border border-zinc-800 p-3 rounded-2xl flex flex-col items-center btn-press">
+            <i data-lucide="move-horizontal" class="w-4 h-4 text-orange-500 mb-1"></i>
+            <span class="text-[8px] font-bold">POINTERS</span>
+        </button>
+        <button onclick="checkAnswer('Sliding Window')" class="bg-zinc-900 border border-zinc-800 p-3 rounded-2xl flex flex-col items-center btn-press">
+            <i data-lucide="maximize" class="w-4 h-4 text-cyan-500 mb-1"></i>
+            <span class="text-[8px] font-bold">WINDOW</span>
+        </button>
+        <button onclick="checkAnswer('Data Structures')" class="bg-zinc-900 border border-zinc-800 p-3 rounded-2xl flex flex-col items-center btn-press">
+            <i data-lucide="box" class="w-4 h-4 text-yellow-500 mb-1"></i>
+            <span class="text-[8px] font-bold">DS</span>
+        </button>
+    </footer>
+
+    <script>
+        // PASTE YOUR JSON HERE
+        const defaultProblems = [
+    {
+        "title": "The 67th Iteration of \"Counting is Fun\"",
+        "desc": "Macaque has taken you to his habitat, shown you his job, and even forced you to do his homework for him. While it might have not been easy for you, Macaque has grown to like you and even, possibly, harbour some gratitude towards you. However, all is not finished, for Macaque has to solve his most difficult problem yet. Solving this is a matter of life or death, and determines whether Macaque can finally reach enlightenment and retreat to solitude in an organ loft for the rest of eternity. Good luck.\n \nYou are given two integers $$$n$$$ and $$$m$$$, and an array $$$b$$$ of length $$$n$$$ ($$$0 \\le b_i  \\lt  m$$$). It is guaranteed that every integer from $$$0$$$ to $$$m-1$$$ appears in $$$b$$$ at least once.\nA group of $$$n$$$ people are standing in a line, in fixed positions numbered $$$1,...",
+        "constraints": "InputThe first line contains an integer $$$t$$$ ($$$1 \\le t \\le 10^4$$$) \u2014 the number of test cases.The description of each test case follows:   The first line contains two integers $$$n$$$ and $$$m$$$ ($$$1 \\le m \\le n \\le 2 \\cdot 10^5$$$) \u2014 the number of people and the total duration of the proces",
+        "tags": [
+            "implementation",
+            "math"
+        ],
+        "tip": "This involves implementation, math. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "The 67th Tree Problem",
+        "desc": "Now that PMOI season is over (Cloud emerged victorious), Macaque can continue on his journey towards enlightenment. The problems he is to solve are getting harder, the burden of the past lives is getting heavier, and you are losing your free will at such a rate that you struggle to remember the last time you did anything out of your own volition without being coerced by Macaque. The only upside for you is that Macaque is giving you a free tour of his current habitat up in the trees once you solve the following problem for him.\n \nYou are given two integers $$$x$$$ and $$$y$$$.\nYour task is to construct a tree with $$$x + y$$$ nodes, rooted at node $$$1$$$, such that:\n \n Exactly $$$x$$$ nodes in the tree have \neven\n subtree$$$^{\\text{\u2217}}$$$ size. \n Exactly $$$y$$$ nodes in the tree have \nodd...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows.Each subsequent line contains two integers $$$x$$$ and $$$y$$$ ($$$0 \\leq x, y \\leq 2 \\cdot 10^5$$$, $$$1 \\leq x + y \\leq 2 \\cdot ",
+        "tags": [
+            "constructive algorithms",
+            "implementation",
+            "trees"
+        ],
+        "tip": "This involves constructive algorithms, implementation, trees. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Flip the Bit (Hard Version)",
+        "desc": "This is the hard version of the problem. The difference between the versions is that in this version, there can be multiple special indices ($$$1 \\le k \\le n$$$). You can hack only if you solved all versions of this problem.\n \nYou are given a binary array $$$a$$$ of length $$$n$$$ and $$$k$$$ \nspecial indices\n $$$p_1, p_2, \\ldots, p_k$$$ ($$$1 \\le p_i \\le n$$$). It is given that the values $$$a_i$$$ of all elements at special indices are the same (i.\u00a0e., $$$a_{p_1} = a_{p_2} = \\ldots = a_{p_k}$$$).\nIn one operation, you can choose a range $$$[l, r]$$$ ($$$1 \\le l \\le r \\le n$$$) such that the range contains \nat least\n one special index ($$$l \\le p_i \\le r$$$) and flip all bits $$$a_j$$$ for $$$l \\le j \\le r$$$. Flipping a bit changes $$$0$$$ to $$$1$$$ and $$$1$$$ to $$$0$$$.\nLet $$$x$$$ d...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$ and $$$k$$$ ($$$1 \\le k \\le n \\le 2 \\cdot 10^5$$$) \u2014 the length of",
+        "tags": [
+            "greedy",
+            "implementation",
+            "math"
+        ],
+        "tip": "This involves greedy, implementation, math. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Interval Mod",
+        "desc": "You are given an array $$$a$$$ consisting of $$$n$$$ integers, as well as a parameter $$$k$$$ and an integer set $$$M=\\{p, q\\}$$$.\nYou can perform the following operation on $$$a$$$ an arbitrary number of times (possibly zero):\n \n First, choose an interval $$$[l,r]$$$ ($$$1 \\le l \\le r \\le n$$$) of length \nat least\n $$$k$$$ (i.e., $$$r-l+1\\ge k$$$) and an integer $$$m \\in M$$$; \n Then, set $$$a_i \\gets a_i \\bmod m$$$ for each $$$l \\le i \\le r$$$. \nYou have to find the minimum possible value of $$$\\sum \\limits_{i=1}^n a_i$$$ after all operations....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains four integers $$$n$$$, $$$k$$$, $$$p$$$, and $$$q$$$ ($$$1\\le k\\le n\\le 10^5$$$, $$$1\\l",
+        "tags": [
+            "constructive algorithms",
+            "dp",
+            "greedy",
+            "math"
+        ],
+        "tip": "This involves constructive algorithms, dp, greedy, math. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "AND-array",
+        "desc": "For a sequence $$$a$$$ of length $$$n$$$, we define its \nAND-array\n $$$f(a)$$$ as follows:\n$$$$$$f(a)_k = \\sum\\limits_{1 \\le i_1  \\lt  i_2  \\lt  \\ldots  \\lt  i_k \\le n} a_{i_1} \\& a_{i_2} \\& \\ldots \\& a_{i_k}$$$$$$\nfor all $$$1\\le k\\le n$$$, where $$$\\&$$$ denotes the \nbitwise AND operation\n.\nIn other words, $$$f(a)_k$$$ is a sum of bitwise AND over all subsequences$$$^{\\text{\u2217}}$$$ of $$$a$$$ with length $$$k$$$.\nThe sequence $$$a$$$ is unknown to you. However, you are provided with a sequence $$$b$$$ of length $$$n$$$ such that $$$b_i \\equiv f(a)_i \\pmod{10^9 + 7}$$$ for all $$$1 \\le i \\le n$$$. Your task is to reconstruct the sequence $$$a$$$ based on the given sequence $$$b$$$.\n$$$^{\\text{\u2217}}$$$A sequence $$$c$$$ is a subsequence of a sequence $$$d$$$ if $$$c$$$ can be obtained from $$...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$1 \\le n \\le 10^5$$$)\u00a0\u2014 the length of sequences $$$a$$$ and",
+        "tags": [
+            "bitmasks",
+            "combinatorics",
+            "math"
+        ],
+        "tip": "This involves bitmasks, combinatorics, math. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Equal Multisets (Hard Version)",
+        "desc": "This is the hard version of the problem. The difference between the versions is that in this version, the array $$$a$$$ is arbitrary. You can hack only if you solved all versions of this problem.\n \nGiven an array $$$a$$$ of size $$$n$$$, and a parameter $$$k$$$, an array $$$b$$$ is called \ncool\n if the following conditions hold:\n \n For each $$$i$$$ from $$$k$$$ to $$$n$$$, the array $$$[a_{i-k+1},a_{i-k+2},\\ldots,a_i]$$$ is a rearrangement of $$$[b_{i-k+1},b_{i-k+2},\\ldots,b_i]$$$. \nYou are given two arrays $$$a$$$ and $$$b$$$ of size $$$n$$$, and an integer $$$k$$$. The array $$$a$$$ only contains integers from $$$1$$$ to $$$n$$$. The array $$$b$$$ only contains integers from $$$1$$$ to $$$n$$$, and $$$-1$$$.\nDetermine if it is possible to replace all $$$-1$$$ in $$$b$$$ with an integer f...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$ and $$$k$$$ ($$$1 \\leq k \\leq n \\leq 2\\cdot 10^5$$$).The second li",
+        "tags": [
+            "constructive algorithms",
+            "dsu",
+            "greedy"
+        ],
+        "tip": "This involves constructive algorithms, dsu, greedy. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Ghostfires",
+        "desc": "OtterZ decided to make a weapon using ghostfires. He collected several ghostfires in colors red, green, and blue. He will put some of the ghostfires in a row to build the weapon. To make the weapon more powerful, OtterZ will use as many ghostfires as possible, but the weapon will be out of control if there are two ghostfires of the same color adjacent or separated by exactly two ghostfires in the row.\nFormally, OtterZ collected $$$r$$$ red ghostfires, $$$g$$$ green ghostfires, and $$$b$$$ blue ghostfires. He wants to construct a string $$$s$$$ consisting of the characters '\nR\n', '\nG\n', and '\nB\n' that satisfies the following conditions:\n \n The number of occurrences of '\nR\n', '\nG\n', and '\nB\n' in $$$s$$$ does not exceed $$$r$$$, $$$g$$$, and $$$b$$$, respectively.\n For all $$$1 \\le i \\le |s|-...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The only line of each test case contains three integers $$$r$$$, $$$g$$$, and $$$b$$$ ($$$0\\le r,g,b \\le 10 ^ 6$$$, $$$r+g+b \\gt ",
+        "tags": [
+            "constructive algorithms",
+            "greedy"
+        ],
+        "tip": "This involves constructive algorithms, greedy. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Tree Orientation (Easy Version)",
+        "desc": "This is the easy version of the problem. The difference between the versions is that in this version, the constraint on $$$n$$$ is lower. You can hack only if you solved all versions of this problem.\nYou once had an undirected tree with $$$n$$$ nodes. To make the tree look more interesting, you decided to assign an arbitary direction to each of the $$$n-1$$$ edges.\nAs time goes by, you forgot the structure of your tree. However, you found a note which recorded \nafter\n the direction of the edges have been assigned, whether $$$u$$$ can reach $$$v$$$$$$^{\\text{\u2217}}$$$ for all ordered pairs of $$$(u,v)$$$ which satisfies $$$1\\le u,v\\le n$$$. \nYou want to find out the structure of the tree and the direction of the edges from the information given by the note. Determine if there is possible solut...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test cases contain an integer $$$n$$$ ($$$2\\le n\\le 500$$$) denoting the number of nodes your tree have.Th",
+        "tags": [
+            "constructive algorithms",
+            "dfs and similar",
+            "dsu",
+            "graphs",
+            "greedy",
+            "matrices",
+            "trees"
+        ],
+        "tip": "This involves constructive algorithms, dfs and similar, dsu, graphs, greedy, matrices, trees. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Where's My Water?",
+        "desc": "Level 3 \u2014 David Luis Ortega, Where's My Water? \nLet $$$n, h$$$ be positive integers. Swampy the Alligator needs water for his bathtub, and you are tasked with getting it to him. Above his house, there is an $$$h \\times n$$$ grid of dirt and water tiles with $$$n$$$ columns numbered $$$1, \\ldots, n$$$. In column $$$i$$$, the bottom $$$a_i$$$ tiles are dirt, and the rest on top are water tiles.\nTo get water to Swampy, you can place a drain on any tile that isn't a dirt tile. Placing a drain takes away all water tiles that can access the drain by moving only down, left, or right on the grid without crossing any dirt tiles.\nFor example, placing the drain on the $$$\\times$$$ in the grid below will drain both the top left and top right water tiles and result in $$$10$$$ tiles being drained:\n \n \n...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^3$$$). The description of the test cases follows. The first line contains two integers $$$n$$$ and $$$h$$$ ($$$1 \\leq n \\leq 2000, 1 \\leq h \\leq 10^9$$$)\u00a0\u2014 the number of columns a",
+        "tags": [
+            "data structures",
+            "divide and conquer",
+            "dp",
+            "math"
+        ],
+        "tip": "This involves data structures, divide and conquer, dp, math. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "One Night At Freddy's",
+        "desc": "Five Nights at Freddy's 1 Song \u2014 The Living Tombstone \nLet $$$n, m, \\ell$$$ be positive integers. You have made the unfortunate decision to work as a night guard at Freddy Fazbear's Pizzeria, where there are $$$m$$$ animatronics numbered $$$1, \\ldots, m$$$ waiting to jumpscare you.\nThe night consists of $$$\\ell$$$ seconds, numbered $$$1, \\ldots, \\ell$$$. The $$$j$$$-th of the $$$m$$$ animatronics has a \ndanger level\n $$$d_j$$$, and initially $$$d_1 = \\ldots = d_m = 0$$$. Every second, the danger level of exactly one animatronic will increase by $$$1$$$, and throughout the night, you are able to observe all values of $$$d_j$$$ at the current time. For example, if $$$m = 2$$$, one possible list of danger levels after $$$5$$$ seconds is $$$[d_1, d_2] = [2, 3]$$$.\nYou are not defenseless, howe...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains three integers $$$n$$$, $$$m$$$, and $$$\\ell$$$ ($$$1 \\leq n, m, \\ell \\leq 2 \\cdot 10^5",
+        "tags": [
+            "games",
+            "greedy",
+            "sortings"
+        ],
+        "tip": "This involves games, greedy, sortings. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Worldwide Playlist",
+        "desc": "You are planning a trip around the world. For this trip, you have installed a music app containing $$$n$$$ songs, numbered from $$$1$$$ to $$$n$$$.\nInitially, the app generates a playlist for these $$$n$$$ songs in the form of a permutation of $$$1, 2, \\ldots, n$$$, denoted by $$$a_1, a_2, \\ldots, a_n$$$. It plays the $$$n$$$ songs in the order $$$a_1, a_2, \\ldots, a_n$$$: song\u00a0$$$a_1$$$ plays first, song\u00a0$$$a_2$$$ plays second, and so on. The playlist is \ninfinite\n: each time after song\u00a0$$$a_n$$$ plays, it starts all over from song\u00a0$$$a_1$$$.\nThe next song starts playing automatically when the current song finishes. Before a song finishes, you may instead press a \nskip\n button to immediately jump to the next song in the playlist.\nYou have a desired permutation of the $$$n$$$ songs, denote...",
+        "constraints": "InputThe first line of input contains two integers $$$n$$$ and $$$d$$$ ($$$2 \\le n \\le 200\\,000$$$; $$$2 \\le d \\le 200\\,000$$$).The second line contains $$$n$$$ integers representing the initial values of $$$a_1, a_2, \\ldots, a_n$$$ ($$$1 \\le a_i \\le n$$$; $$$a_i \\neq a_j$$$ for all $$$i \\neq j$$$).",
+        "tags": [
+            "math"
+        ],
+        "tip": "This involves math. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Reflect Sort",
+        "desc": "You have a sequence of $$$n$$$ integers $$$(a_1, a_2, \\ldots, a_n)$$$, the initial values of which are given to you. You may apply the following operation to the sequence any number of times (possibly zero): \n \n Choose an index $$$i$$$ ($$$1 \\le i \\le n$$$). \n Choose a set $$$S$$$ to be either the prefix $$$\\{1,2,\\ldots,i-1\\}$$$ or the suffix $$$\\{i+1,i+2,\\ldots,n\\}$$$. \n For every $$$j \\in S$$$, replace $$$a_j$$$ with $$$2a_i - a_j$$$. \nYour goal is to make the sequence \nnon-decreasing\n and all elements \npositive\n, while minimizing $$$a_n$$$, using the operation above any number of times. That is, $$$1 \\le a_1 \\le a_2 \\le \\ldots \\le a_n$$$ must hold in the resulting sequence. What is the minimum possible value of $$$a_n$$$ in the resulting sequence?...",
+        "constraints": "InputThe first line of input contains a single integer $$$n$$$ ($$$2 \\le n \\le 100\\,000$$$).The second line contains $$$n$$$ integers representing the initial values of $$$a_1, a_2, \\ldots, a_n$$$ ($$$1 \\le a_i \\le 10^9$$$).",
+        "tags": [
+            "number theory"
+        ],
+        "tip": "This involves number theory. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Simons and Beating Peaks",
+        "desc": "My loveliest wishes dissolved into the air; At eighteen, I poured my dreams into the mic to share.\n\u2014 SHUN, \n720\nWe call an array $$$b$$$ of length $$$m$$$ \ncool\n if and only if:\n \n There exists \nno\n index $$$i$$$ ($$$1 \\lt i \\lt m$$$) such that $$$b_i=\\max(\\{b_{i-1}, b_i, b_{i+1}\\})$$$. \nSimons has an array $$$a$$$ of size $$$n$$$. Initially, the array is a permutation$$$^{\\text{\u2217}}$$$.\nHe must perform the following operation until the array is \ncool\n:\n \n Choose an index $$$i$$$ ($$$1 \\lt i \\lt n$$$) such that $$$a_i=\\max(\\{a_{i-1}, a_i, a_{i+1}\\})$$$. \n Then, he can remove either $$$a_{i-1}$$$ \nor\n $$$a_{i+1}$$$ from the array. After removal, a gap appears in the array, and the left and right sides of the gap will be rejoined. \nFind the minimum number of operations for Simons to perform.\n...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 5\\cdot 10^4$$$). The description of the test cases follows. The first line contains an integer $$$n$$$ ($$$3\\le n\\le 5\\cdot 10^5$$$) \u2014 the size of $$$a$$$.The second line contains $$",
+        "tags": [
+            "data structures",
+            "divide and conquer",
+            "dp",
+            "greedy",
+            "implementation",
+            "trees"
+        ],
+        "tip": "This involves data structures, divide and conquer, dp, greedy, implementation, trees. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Simons and Posting Blogs",
+        "desc": "This life is like a TV show; we're swept along as the plotlines go.\n\u2014 SHUN, \nTRAP\nThere are $$$n$$$ blogs. The $$$i$$$-th blog mentioned $$$l_i$$$ users in order as an array $$$a_i=[a_{i,1},a_{i,2},\\ldots,a_{i,l_i}]$$$.\nYou are going to post all $$$n$$$ blogs. Let us maintain a sequence $$$Q$$$ that describes the list of users you have recently mentioned. You need to perform the following operation \nexactly\n $$$n$$$ times:\n \n Choose an \nunposted\n blog $$$i$$$ ($$$1\\le i\\le n$$$), then post it. This will cause the following operations for each $$$1\\le j\\le l_i$$$ in order: \n \n If $$$a_{i,j}$$$ already exists in $$$Q$$$, then move $$$a_{i,j}$$$ to the beginning of $$$Q$$$. \n Otherwise, insert $$$a_{i,j}$$$ at the beginning of $$$Q$$$. \n \nFind the lexicographically smallest$$$^{\\text{\u2217}}$$$ $...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 1000$$$). The description of the test cases follows. The first line contains a single integer $$$n$$$ ($$$1\\le n\\le 3000$$$) \u2014 the number of blogs.Then $$$n$$$ lines follow, the $$$i",
+        "tags": [
+            "greedy",
+            "sortings"
+        ],
+        "tip": "This involves greedy, sortings. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Sum of Digits (and Again)",
+        "desc": "For a positive (strictly greater than $$$0$$$) integer $$$x$$$, the string $$$S(x)$$$ is formed through the following process:\n \n initially, this string is empty; \n then, the decimal representation of the number $$$x$$$ without leading zeros is appended to it on the right; \n after that, if $$$x \\le 9$$$, the process ends. Otherwise, $$$x$$$ is replaced by the sum of the digits of $$$x$$$, and the process returns to step $$$2$$$; \nFor example:\n \n $$$S(75)$$$ is \n75123\n; \n $$$S(30)$$$ is \n303\n; \n $$$S(9)$$$ is \n9\n. \nYou are given a string $$$s$$$ consisting of digits. Your task is to rearrange the characters in this string so that it forms the string $$$S(x)$$$ for some number $$$x$$$. Removing characters and/or adding new characters is not allowed. If the given string $$$s$$$ is already the...",
+        "constraints": "InputThe first line contains one integer $$$t$$$ ($$$1 \\le t \\le 10^4$$$) \u2014 the number of test cases.Each test case consists of one string containing $$$s$$$ ($$$1 \\le |s| \\le 10^5$$$) \u2014 a sequence of digits.Additional constraints on the input:  the sum of lengths of $$$s$$$ over all test cases does",
+        "tags": [
+            "brute force",
+            "constructive algorithms",
+            "math"
+        ],
+        "tip": "This involves brute force, constructive algorithms, math. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Divisibility Game",
+        "desc": "Alice and Bob are playing a game. They have an array $$$a$$$ of $$$n$$$ elements and an array $$$b$$$ of $$$m$$$ elements.\nThe players take turns. Alice goes first. On their turn, each player chooses a number $$$x$$$ from array $$$a$$$ and a number $$$y$$$ from array $$$b$$$. Alice has her own rule for choosing $$$x$$$ and $$$y$$$, and Bob has his:\n \n Alice must choose $$$x$$$ and $$$y$$$ such that $$$y$$$ is divisible by $$$x$$$. \n Bob must choose $$$x$$$ and $$$y$$$ such that $$$y$$$ \nis not\n divisible by $$$x$$$. \nAfter choosing $$$x$$$ and $$$y$$$, $$$y$$$ is removed from the array $$$b$$$ (but $$$x$$$ remains in $$$a$$$). When $$$y$$$ is removed from $$$b$$$, if there are multiple occurrences of $$$y$$$, only one is removed. The player who cannot make a move loses. \nWho will win if bo...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$ and $$$m$$$ ($$$1 \\le n, m \\le 10^{6}$$$).The second line of each ",
+        "tags": [
+            "brute force",
+            "games",
+            "greedy",
+            "number theory"
+        ],
+        "tip": "This involves brute force, games, greedy, number theory. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Test Generator",
+        "desc": "You are developing a test generator. It takes two integers $$$s$$$ and $$$m$$$ as input. You need to construct an array of non-negative integers $$$a = [a_{1}, a_{2}, \\dots, a_{n}]$$$ such that:\n \n $$$\\displaystyle\\sum_{i=1}^{n} a_i = s$$$; \n for each $$$i$$$, the condition $$$a_i \\,\\&\\, m = a_i$$$ holds, where $$$\\&$$$ denotes the bitwise AND operator. \nIn other words, in each number $$$a_i$$$, the bits that are set to one can only be in the positions where the bits in the number $$$m$$$ are also set to one.\nDetermine whether there exists at least one such array. If it exists, find the minimum possible length $$$n$$$....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. Each test case consists of a single line containing two integers $$$s$$$ and $$$m$$$ ($$$1 \\le s, m \\le 10^{18}$$$)\u00a0\u2014 parameters ",
+        "tags": [
+            "binary search",
+            "bitmasks",
+            "greedy",
+            "math"
+        ],
+        "tip": "This involves binary search, bitmasks, greedy, math. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Recollect Numbers",
+        "desc": "There are $$$2n$$$ cards with numbers $$$1,1,2,2,\\ldots,n,n$$$ written on them. In other words, for all $$$j=1,2,\\ldots,n$$$, there are \nexactly\n $$$2$$$ cards with the number $$$j$$$. Each card only has one number written on its front.\nYou will play a card flipping game. Initially, all $$$2n$$$ cards are placed on their back (the side without numbers). In each turn, you flip \nexactly two\n cards. If the two cards have the same number, you \ndiscard\n the two cards. Otherwise, you flip them back to their original position. You win when all $$$2n$$$ cards are discarded. Note that you do \nnot\n have to flip the two cards simultaneously, so you can decide on your choice of the second card after seeing the number on the first one.\nConsider the following \"greedy\" algorithm to play the game. Initial...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^3$$$). The description of the test cases follows. The only line of each test case contains two integers $$$n$$$ and $$$k$$$ ($$$1 \\le n \\le 300\\,000$$$, $$$1 \\le k \\le 1\\,000\\,000",
+        "tags": [
+            "constructive algorithms"
+        ],
+        "tip": "This involves constructive algorithms. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Lost Civilization (Hard Version)",
+        "desc": "This is the hard version of the problem. The difference between the versions is that in this version, you must compute the sum of values over all subsegments. You can hack only if you solved all versions of this problem.\n \nLet's define an algorithm to generate a sequence of $$$m+k$$$ integers as follows:\n \n First, receive a sequence $$$x$$$ of $$$m$$$ integers as input. If $$$k=0$$$, terminate immediately and return the sequence $$$x$$$. \n Then, select any index $$$1 \\le i \\le |x|$$$ and insert $$$(x_i+1)$$$ \nimmediately after\n the element $$$x_i$$$. \n If $$$x$$$ contains exactly $$$m+k$$$ integers, terminate and return the sequence $$$x$$$. Otherwise, return to the second step. \nAlice knows that this algorithm was used by an ancient civilization in order to hide their secrets safely. Alic...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$1 \\le n \\le 300\\,000$$$).The second line of each test case",
+        "tags": [
+            "data structures",
+            "dp"
+        ],
+        "tip": "This involves data structures, dp. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Mooclear Reactor 2",
+        "desc": "Bessie needs to produce energy as possible in her mooclear reactor. She has $$$n$$$ different particles.\nEach particle is defined by two integers $$$x$$$ and $$$y$$$. The particle generates $$$x$$$ units of energy but has a reactivity $$$y$$$, meaning that it can only exist together with at most $$$y$$$ other particles in the reactor. Formally, if this particle is chosen to generate energy, then at most $$$y$$$ particles (other than itself) can also be chosen to generate energy.\nBessie must choose a subset of particles that satisfy this constraint to generate energy. The amount of energy that she generates is equal to the sum of the energies of the particles in the subset.\nThere is a shop with $$$m$$$ particles. Bessie can buy \nexactly one\n particle from the shop. \nFor each particle in the...",
+        "constraints": "InputThe first line contains a single integer $$$t$$$ ($$$1 \\leq t \\leq 10^4$$$) \u2014 the number of test cases.The first line of each test case contains two integers $$$n$$$ and $$$m$$$ ($$$1 \\leq n, m \\leq 2 \\cdot 10^5$$$) \u2014 the number of particles that Bessie has and the number of particles in the sh",
+        "tags": [
+            "brute force",
+            "data structures",
+            "greedy",
+            "implementation",
+            "sortings"
+        ],
+        "tip": "This involves brute force, data structures, greedy, implementation, sortings. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Divisive Battle",
+        "desc": "Alice and Bob are playing game on array $$$a$$$ initially containing $$$n$$$ positive integers, with Alice going first.\nOn each player's turn, if $$$a$$$ is non-decreasing$$$^{\\text{\u2217}}$$$, the game immediately ends. Otherwise, the player can choose an element $$$x$$$ from the array and positive integers $$$1  \\lt  y,z  \\lt  x$$$ such that $$$x=yz$$$ and replace $$$x$$$ in the array with two elements $$$y$$$ and $$$z$$$ (in any order at the original location of $$$x$$$). If no such move is possible, the game ends.\nOnce the game ends, if $$$a$$$ is non-decreasing, then Bob wins. Otherwise, Alice wins. Determine who will win the game if both players play optimally.\n$$$^{\\text{\u2217}}$$$$$$a$$$ is non-decreasing if $$$a_i\\leq a_{i+1}$$$ for all $$$1\\leq i\\leq m-1$$$, where $$$m$$$ is the length o...",
+        "constraints": "InputThe first line contains an integer $$$t$$$ ($$$1 \\leq t \\leq 10^4$$$), the number of test cases.The first line of each test case contains an integer $$$n$$$ ($$$1 \\leq n \\leq 10^5$$$).The second line of each test case contains $$$n$$$ integers $$$a_1, a_2, \\dots, a_n$$$ ($$$1 \\leq a_i \\leq 10^6",
+        "tags": [
+            "games",
+            "greedy",
+            "math",
+            "number theory"
+        ],
+        "tip": "This involves games, greedy, math, number theory. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Two Arrays",
+        "desc": "The median of the sequence $$$[s_1, s_2, \\dots, s_k]$$$ is defined as the element that appears at position $$$\\lfloor \\frac{k+1}{2} \\rfloor$$$ when the sequence is sorted in non-decreasing order. For example, the median of the sequence $$$[4, 5, 6, 1, 2, 2]$$$ is $$$2$$$; the median of the sequence $$$[3, 6, 3, 4, 5]$$$ is $$$4$$$.\nYou are given two arrays $$$[a_1, a_2, \\dots, a_n]$$$ and $$$[b_1, b_2, \\dots, b_m]$$$, sorted in non-decreasing order. Both arrays have odd lengths.\nIn one operation, you can do the following:\n \n choose one of the arrays and mark an \nodd\n number of elements in it; \n calculate $$$x$$$ \u2014 the median of the marked elements; \n remove all marked elements; \n insert $$$x$$$ into any position of the array on which the operation was performed. \nYour task is to determine ...",
+        "constraints": "InputThe first line contains one integer $$$t$$$ ($$$1 \\le t \\le 10^4$$$) \u2014 the number of test cases.Each test case consists of three lines:  the first line contains two integers $$$n$$$ and $$$m$$$ ($$$1 \\le n, m \\le 3 \\cdot 10^5$$$);  the second line contains $$$n$$$ integers $$$a_1, a_2, \\dots, a",
+        "tags": [
+            "*special",
+            "math"
+        ],
+        "tip": "This involves *special, math. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Minesweeper",
+        "desc": "You need to construct a field for the game \"Minesweeper\" consisting of $$$2$$$ rows and several columns. Each cell must either be empty or contain a mine. We say that two cells are \nneighboring\n if they \nshare a side and/or a corner\n.\nThe field you are constructing must satisfy the following constraints:\n \n each empty cell must be neighboring at most one mine; \n the number of empty cells that have a neighboring cell with a mine is equal to $$$k$$$; \n among all suitable fields, the number of columns must be the minimum possible. \nConstruct such a field or report that it is impossible....",
+        "constraints": "InputThe first line contains one integer $$$t$$$ ($$$1 \\le t \\le 100$$$) \u2014 the number of test cases.Each test case consists of one line containing one integer $$$k$$$ ($$$1 \\le k \\le 100$$$) \u2014 the required number of empty cells which have a neighboring cell with a mine.",
+        "tags": [
+            "*special",
+            "constructive algorithms",
+            "greedy"
+        ],
+        "tip": "This involves *special, constructive algorithms, greedy. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Interactive Graph (Simple Version)",
+        "desc": "This is the simple version of the problem. The difference between the versions is that in this version, you can ask no more than $$$32 \\cdot (n + m)$$$ questions, and $$$n \\leq 15$$$. You can hack only if you solved all versions of this problem.\n \nThis is an interactive problem.\n \nThe jury has thought of a directed acyclic graph without loops and multiple edges, which has $$$n$$$ vertices and $$$m$$$ edges.\nYour task is to determine which edges are in this graph. To do this, you can ask questions of the form: what does the $$$k$$$-th path look like in the lexicographically$$$^{\\text{\u2217}}$$$ sorted list of all paths in the graph.\nA path in the graph is a sequence of vertices $$$u_{1}, u_{2}, \\dots, u_{l}$$$, such that for any $$$i  \\lt  l$$$, there exists an edge ($$$u_{i}, u_{i + 1}$$$) in ...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10$$$). The description of the test cases follows. Each test case consists of a single line with an integer $$$n$$$ ($$$1 \\le n \\le 15$$$)\u00a0\u2014 the number of vertices in the graph.The j",
+        "tags": [
+            "binary search",
+            "combinatorics",
+            "dfs and similar",
+            "dp",
+            "graphs",
+            "interactive"
+        ],
+        "tip": "This involves binary search, combinatorics, dfs and similar, dp, graphs, interactive. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Another Problem about Beautiful Pairs",
+        "desc": "In the array $$$a$$$, we call a pair of indices $$$i$$$, $$$j$$$ \nbeautiful\n if the following condition holds:\n \n $$$a_{i} \\cdot a_{j} = j - i$$$. \nCount the number of \nbeautiful\n pairs in the array $$$a$$$....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$2 \\le n \\le 2 \\cdot 10^{5}$$$).The second line of each tes",
+        "tags": [
+            "brute force",
+            "math",
+            "two pointers"
+        ],
+        "tip": "This involves brute force, math, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Idiot First Search",
+        "desc": "There is a binary tree of $$$n+1$$$ vertices (\n$$$n$$$ is odd\n), with vertices labeled $$$0,1,\\ldots,n$$$. \nAt most one letter\n can be written on each vertex of the tree, and all vertices initially have nothing written on them. The root of the tree is vertex $$$0$$$.\nIn the tree, vertex $$$0$$$ is the parent of vertex $$$1$$$, while all other vertices have either $$$2$$$ children or $$$0$$$ children.\nBob is lost in one vertex of the tree and wishes to escape the tree by reaching vertex $$$0$$$. This is very easy for most people with common sense. However, since Bob is an idiot, he created a new way of traversing the tree; introducing the \"Idiot First Search\".\nWhen Bob is on vertex $$$v$$$ ($$$1 \\le v \\le n$$$), Bob's movement is determined as follows:\n \n If vertex $$$v$$$ is a leaf, Bob \na...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$1 \\le n \\le 300\\,001$$$, $$$n$$$ is odd).Each of the next ",
+        "tags": [
+            "dfs and similar",
+            "dp",
+            "trees"
+        ],
+        "tip": "This involves dfs and similar, dp, trees. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Table Cut",
+        "desc": "Given a table of size $$$n \\times m$$$, where each cell contains either $$$0$$$ or $$$1$$$. The task is to divide it into two parts with a cut that goes from the top left corner to the bottom right corner. The cut lines can only go right or down.\nLet $$$a$$$ be the number of ones in one part of the table after the cut, and $$$b$$$ be the number of ones in the other part of the table. The goal is to maximize the value of $$$a \\cdot b$$$....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$ and $$$m$$$ ($$$1 \\leq n, m \\leq 3 \\cdot 10^{5}$$$, $$$2 \\leq n \\c",
+        "tags": [
+            "constructive algorithms",
+            "greedy",
+            "implementation"
+        ],
+        "tip": "This involves constructive algorithms, greedy, implementation. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Pizza Delivery",
+        "desc": "Courier YF has earned the title of the best pizza delivery person GR. The manager does not like him, so he decided to give him a very difficult task. The manager provided him with $$$n$$$ coordinates of houses $$$(x_i, y_i)$$$ where he needs to deliver the pizza. He will deliver the pizza in the following way:\n \n GR pizza is prepared at the point ($$$Ax, Ay$$$) and YF starts the delivery from this point. \n To deliver the pizza, he can move from the point ($$$x, y$$$) to \nthree\n points ($$$x+1, y$$$), ($$$x, y+1$$$), ($$$x, y-1$$$). \n After he has delivered all the pizzas, he returns home to the point ($$$Bx, By$$$). \n \nEach move takes him exactly one second, and handing over the pizza to the customer takes $$$0$$$ seconds. The manager wants the delivery to be as fast as possible. You need ...",
+        "constraints": "InputEach test consists of several test cases. The first line contains one integer $$$t$$$ ($$$1 \\le t \\le 10^4$$$) \u2014 the number of test cases. The description of the test cases follows.The first line of each test case contains five integers $$$n$$$, $$$Ax$$$, $$$Ay$$$, $$$Bx$$$, $$$By$$$ ($$$1 \\le ",
+        "tags": [
+            "dp",
+            "greedy"
+        ],
+        "tip": "This involves dp, greedy. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Cost of Tree",
+        "desc": "For a tree $$$T$$$ with root $$$r$$$, where each node $$$u$$$ has a value $$$a_u$$$ associated with it, the cost of the tree defined as:\n$$$$$$\\sum_{u\\in T} (a_u \\cdot d(r,u))$$$$$$\nHere, this sum is taken over all nodes $$$u$$$ in the tree $$$T$$$, and $$$d(r,u)$$$ denotes the number of edges on the shortest path from node $$$r$$$ to node $$$u$$$ on a tree.\nYou are given a tree consisting of $$$n$$$ nodes, rooted at node $$$1$$$. Each node $$$i$$$ has a value $$$a_i$$$ assigned to it. For each $$$r$$$ from $$$1$$$ to $$$n$$$, please solve the following problem independently:\nConsider the subtree of node $$$r$$$ with respect to node $$$1$$$. Formally, the subtree of node $$$r$$$ is the tree consisting of all nodes $$$u$$$ such that the shortest path from $$$1$$$ to $$$u$$$ contains $$$r$$$...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each testcase contains a single integer $$$n$$$ ($$$1 \\le n \\le 2 \\cdot 10^5$$$) \u2014 the count of nodes in the tr",
+        "tags": [
+            "dp",
+            "greedy",
+            "trees"
+        ],
+        "tip": "This involves dp, greedy, trees. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Sub-RBS (Hard Version)",
+        "desc": "This is the hard version of the problem. The difference between the versions is that in this version, you need to find the sum of scores over all subsequences of $$$s$$$; $$$s$$$ is not necessarily a \nregular bracket sequence\n, and the constraints on $$$n$$$ are lower\n.\nWe say that a bracket sequence $$$a$$$ is \nbetter\n than a bracket sequence $$$b$$$ if one of the following holds: \n \n $$$b$$$ is a prefix of $$$a$$$, but $$$a \\ne b$$$; or \n let $$$i$$$ be the first position (if it exists) where $$$a_i \\neq b_i$$$, then $$$\\color{red}{a_i = \\texttt{(}}$$$ and $$$\\color{red}{b_i = \\texttt{)}}$$$. \nFor an arbitrary bracket sequence $$$t$$$, we define its \nscore\n in the following way:\n \n If $$$t$$$ is \nnot\n a \nregular bracket sequence\n$$$^{\\text{\u2217}}$$$, the score is $$$0$$$. \n If there exists ...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 30$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$1 \\le n \\le 100$$$)\u00a0\u2014 the length of the string $$$s$$$.The s",
+        "tags": [
+            "dp",
+            "games",
+            "implementation",
+            "strings"
+        ],
+        "tip": "This involves dp, games, implementation, strings. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Little String (Easy Version)",
+        "desc": "This is the \neasy\n version of the problem. The difference between the versions is that in this version, it is guaranteed that the string $$$s$$$ does not contain the character \n?\n.\nFor the string $$$w_1w_2 \\ldots w_n$$$, consisting of characters \n0\n and \n1\n, we define $$$f(w)$$$ as the number of permutations $$$p_1, p_2, \\ldots, p_n$$$ of the array $$$[0, 1, \\ldots, n-1]$$$, such that for all $$$i$$$ from $$$1$$$ to $$$n$$$ the following holds:\n \n if $$$w_i = \\texttt{1}$$$, then there exist such $$$1 \\leq l \\leq r \\leq n$$$ that $$$\\operatorname{mex}([p_l, p_{l+1}, \\ldots, p_r]) = i$$$;$$$^{\\text{\u2217}}$$$\n \n if $$$w_i = \\texttt{0}$$$, then there do not exist such $$$1 \\leq l \\leq r \\leq n$$$ that $$$\\operatorname{mex}([p_l, p_{l+1}, \\ldots, p_r]) = i$$$. \nGiven a string $$$s_1s_2 \\ldots s_n$...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$ and $$$c$$$ ($$$3 \\leq n \\leq 2 \\cdot 10^5$$$, $$$1 \\leq c \\leq 10",
+        "tags": [
+            "combinatorics",
+            "dp",
+            "greedy",
+            "math",
+            "number theory"
+        ],
+        "tip": "This involves combinatorics, dp, greedy, math, number theory. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "XOR-convenience (Hard Version)",
+        "desc": "This is the \nhard\n version of the problem. The difference between the versions is that in this version, $$$1 \\le i \\le n-1$$$. Note that a correct solution for the \nhard\n version is not necessarily a correct solution for the \neasy\n version.\nGiven a positive integer $$$n$$$. Find some permutation$$$^{\\text{\u2217}}$$$ $$$p$$$ of length $$$n$$$ such that for every $$$i$$$ ($$$\\style{color:red}{1 \\le i \\le n-1}$$$) there exists $$$j$$$ ($$$\\style{color:red}{i \\le j \\le n}$$$) such that $$$p_i = p_j \\oplus i$$$ $$$^{\\text{\u2020}}$$$, or determine that it does not exist.\n$$$^{\\text{\u2217}}$$$A permutation of length $$$n$$$ is an array consisting of $$$n$$$ distinct integers from $$$1$$$ to $$$n$$$ in arbitrary order. For example, $$$[2,3,1,5,4]$$$ is a permutation, but $$$[1,2,2]$$$ is not a permutation ($$...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The only line of each test case contains one positive integer $$$n$$$ ($$$3 \\leq n \\leq 2 \\cdot 10^5$$$)\u00a0\u2014 the length of the perm",
+        "tags": [
+            "bitmasks",
+            "constructive algorithms",
+            "math"
+        ],
+        "tip": "This involves bitmasks, constructive algorithms, math. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Shortest Statement Ever",
+        "desc": "You are given two non-negative integers $$$x$$$, $$$y$$$. Find two non-negative integers $$$p$$$ and $$$q$$$ such that $$$p\\;\\&\\;q=0$$$, and $$$|x-p|+|y-q|$$$ is minimized. Here, $$$\\&$$$ denotes the \nbitwise AND operation\n....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The only line of each test case contains two non-negative integers $$$x$$$ and $$$y$$$ ($$$0 \\le x,y  \\lt  2^{30}$$$).",
+        "tags": [
+            "bitmasks",
+            "constructive algorithms",
+            "dp",
+            "greedy"
+        ],
+        "tip": "This involves bitmasks, constructive algorithms, dp, greedy. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Mixing MEXes",
+        "desc": "You are given $$$n$$$ \narrays\n $$$a_1, a_2, \\ldots, a_n$$$. \nThe following operation is performed exactly once: \n \n Choose any array among $$$a_1, a_2, \\ldots, a_n$$$. Suppose you've chosen array $$$a_i$$$ ($$$1 \\leq i \\leq n$$$). \n Choose any element in array $$$a_i$$$. Suppose you've chosen the $$$j$$$-th element of $$$a_i$$$, denoted by $$$a_{i,j}$$$ ($$$1 \\leq j \\leq |a_i|$$$, where $$$|a_i|$$$ denotes the length of array $$$a_i$$$). \n Choose any other array among $$$a_1, a_2, \\ldots a_n$$$ \nthat is not $$$a_i$$$\n. Suppose you've chosen $$$a_k$$$ ($$$1 \\leq k \\leq n, k \\neq i$$$). \n Add $$$a_{i,j}$$$ to the back of array $$$a_k$$$. Then, remove $$$a_{i,j}$$$ from $$$a_i$$$. \n The value of this operation $$$(i,j,k)$$$ is defined as the sum of each array's $$$\\operatorname{MEX}$$$ after ...",
+        "constraints": "InputThe first line of the input contains a single integer $$$t$$$ ($$$1 \\leq t \\leq 10^4$$$) \u2014 the number of test cases.The first line of each test case contains a single integer $$$n$$$ ($$$2 \\le n \\le 2 \\cdot 10^5$$$) \u2014 the number of arrays.The next $$$n$$$ lines start with $$$l_i$$$ ($$$1 \\le l_",
+        "tags": [
+            "data structures",
+            "implementation",
+            "math"
+        ],
+        "tip": "This involves data structures, implementation, math. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "BattleCows",
+        "desc": "Farmer John is sending a cow to compete in the International Bovine Olympiad, but he's too lazy to write problems for a contest, so he does the next most reasonable thing: a fighting tournament!\nFarmer John has $$$2^n$$$ cows standing in a line, with the $$$i$$$-th cow having a skill level of $$$a_i$$$. Each cow starts in a stack containing only itself, and the skill level of the stack is equal to the XOR-sum$$$^{\\text{\u2217}}$$$ of the skill levels of all the cows in it. For example, if the stack consists of cows $$$1, 3, 9$$$ from bottom to top, then the skill level of the stack is $$$1 \\oplus 3 \\oplus 9 = 11$$$.\nThe following process repeats until there is only one stack.\n \n Every stack in an odd position ($$$1$$$st, $$$3$$$rd, etc.) starts a fight with the stack to its right. For example, ...",
+        "constraints": "InputThe first line of the input contains a single integer $$$t$$$ ($$$1 \\leq t \\leq 10^4$$$) \u2014 the number of test cases.The first line of each test case contains two integers $$$n$$$ and $$$q$$$ ($$$1 \\le n \\le 18$$$, $$$1 \\le q \\le 2 \\cdot 10^5$$$) \u2014 where $$$2^n$$$ is equal to the number of cows ",
+        "tags": [
+            "data structures",
+            "divide and conquer",
+            "implementation"
+        ],
+        "tip": "This involves data structures, divide and conquer, implementation. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "The Robotic Rush",
+        "desc": "There exists an infinitely long number line.\nOn the number line, there are $$$n$$$ robots and $$$m$$$ spikes, each located at a specific point on the number line. The $$$i$$$-th robot is located at position $$$a_i$$$, and the $$$i$$$-th spike is located at position $$$b_i$$$. If a robot touches a spike, it dies.\n$$$k$$$ instructions are transmitted to the robots, with each instruction being to either move left by one unit or to move right by one unit.\nFor each value $$$i$$$ ($$$1 \\leq i \\leq k$$$), output how many robots are still alive after the first $$$i$$$ instructions have been processed....",
+        "constraints": "InputThe first line of the input contains a single integer $$$t$$$ ($$$1 \\leq t \\leq 10^4$$$) \u2014 the number of test cases.The first line of each test case contains three integers $$$n, m, k$$$ ($$$1 \\le n, m, k \\le 2 \\cdot 10^5$$$) \u2014 the number of robots, spikes, and instructions respectively.The sec",
+        "tags": [
+            "binary search",
+            "greedy",
+            "implementation",
+            "two pointers"
+        ],
+        "tip": "This involves binary search, greedy, implementation, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Nastiness of Segments",
+        "desc": "Andrey remembered that he has $$$n$$$ blocks numbered from $$$1$$$ to $$$n$$$. On the block with number $$$i$$$, there is initially an integer $$$a_i$$$ written. He arranged them in a row in increasing order of their numbers: first is the block with number $$$1$$$, then the block with number $$$2$$$, and so on, with the block with number $$$n$$$ at the end.\nFor a certain segment of consecutive blocks $$$[l, r]$$$ ($$$1 \\le l \\le r \\le n$$$), we call an integer $$$d\\ (0 \\le d \\le r-l)$$$ \nnasty\n if $$$\\min(a_l, a_{l+1}, \\ldots, a_{l+d}) = d$$$.\nAndrey is very curious, so he wants to perform $$$q$$$ operations of one of two types:\n \n Change the number $$$a_i$$$ written on the $$$i$$$-th block to $$$x$$$. \n Determine the \nnastiness\n of the segment $$$[l,\\ r]\\ (1 \\le l \\le r \\le n)$$$. The nas...",
+        "constraints": "InputThe first line contains an integer $$$t$$$ $$$(1 \\le t \\le 10^4)$$$ \u2014 the number of test cases.The first line of each test case contains two integers $$$n$$$ and $$$q$$$ $$$(1 \\le n, q \\le 2 \\cdot 10^5)$$$ \u2014 the number of blocks and the number of operations, respectively.The next line contains ",
+        "tags": [
+            "binary search",
+            "data structures"
+        ],
+        "tip": "This involves binary search, data structures. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Cherry Tree",
+        "desc": "You are given a rooted tree with $$$n$$$ vertices$$$^{\\text{\u2217}}$$$. The vertices of the tree are numbered with integers from $$$1$$$ to $$$n$$$. The root of the tree is vertex number $$$1$$$.\nIn each leaf$$$^{\\text{\u2020}}$$$ of the tree, there grows one cherry. You want to collect all the cherries, and to do this, you perform the following action several times:\nYou choose any vertex of the tree $$$v$$$ (including the root or a leaf) and \"shake\" it. After that, cherries fall from all the leaves that are descendants$$$^{\\text{\u2021}}$$$ of vertex $$$v$$$ (if vertex $$$v$$$ itself is a leaf, then a cherry falls from it). If cherries have already fallen from any leaf before, the tree will break, so such a situation must be avoided.\nAccording to an ancient legend of the cherry orchard, the number of v...",
+        "constraints": "InputEach test consists of several test cases. The first line contains a single integer $$$t$$$ $$$(1 \\le t \\le 10^4)$$$\u00a0\u2014 the number of test cases. The following lines describe the test cases.The first line of each test case contains a single integer $$$n$$$ ($$$2 \\leq n \\leq 2 \\cdot 10^5$$$).The n",
+        "tags": [
+            "dfs and similar",
+            "dp",
+            "graphs",
+            "trees"
+        ],
+        "tip": "This involves dfs and similar, dp, graphs, trees. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Exquisite Array",
+        "desc": "We call an array of numbers $$$k$$$-exquisite if it has at least two elements and any two adjacent numbers differ by at least $$$k$$$.\nYou are given a permutation$$$^{\\text{\u2217}}$$$ $$$p$$$ of length $$$n$$$. For each $$$k$$$ from $$$1$$$ to $$$n - 1$$$, find the number of $$$k$$$-exquisite subarrays$$$^{\\text{\u2020}}$$$.\n$$$^{\\text{\u2217}}$$$A permutation of length $$$n$$$ is an array that contains each integer from $$$1$$$ to $$$n$$$ exactly once, in any order.\n$$$^{\\text{\u2020}}$$$A subarray of an array is a sequence of one or more consecutive elements of the array....",
+        "constraints": "InputEach test consists of several test cases. The first line contains a single integer $$$t$$$ $$$(1 \\le t \\le 25000)$$$\u00a0\u2014 the number of test cases. The descriptions of the test cases follow.In the first line of each test case, an integer $$$n$$$ is given\u00a0\u2014 the length of the permutation $$$(2 \\le n",
+        "tags": [
+            "combinatorics",
+            "data structures",
+            "dsu",
+            "sortings"
+        ],
+        "tip": "This involves combinatorics, data structures, dsu, sortings. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Unfair Game",
+        "desc": "Bob is tired of losing to Alice and, to ensure he doesn't lose again, decided to choose a game in which he is guaranteed to win. Bob has thought of a number from $$$1$$$ to $$$n$$$, where it is known that $$$n = 2^d$$$ for some non-negative integer $$$d$$$. Initially, Alice \nknows\n whether the chosen number is even or not. \nIn one move, Alice can either halve the number or subtract $$$1$$$. Alice can only halve the number if the current number is even. Only Alice takes turns. \nAfter her move, Alice receives a response from Bob: either $$$-1$$$, which means the number has become $$$0$$$ and Alice has won, or a non-negative integer $$$x$$$. If we denote the current number as $$$a$$$, then for $$$x$$$ the following conditions hold simultaneously:\n \n $$$a$$$ is divisible by $$$2^x$$$. \n $$$a$$...",
+        "constraints": "InputThe first line contains an integer $$$t$$$ $$$(1 \\le t \\le 10^4)$$$ \u2014 the number of test cases.The only line of each test case contains $$$2$$$ integers $$$n$$$ and $$$k$$$ $$$(1 \\le n, k \\le 10^9)$$$ \u2014 the limit on the chosen number and the maximum number of Alice's moves, respectively. It is ",
+        "tags": [
+            "combinatorics",
+            "dp",
+            "math"
+        ],
+        "tip": "This involves combinatorics, dp, math. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Tree Coloring (Easy Version)",
+        "desc": "This is the Easy version of the problem. The difference between the versions is that in this version, you are only required to find the minimum number of operations. You can hack only if you solved all versions of this problem.\n \nYou are given a rooted tree$$$^{\\text{\u2217}}$$$ consisting of $$$n$$$ vertices numbered from $$$1$$$ to $$$n$$$, where the root has index $$$1$$$, and each vertex is initially white. Define $$$d_i$$$ as the distance from the root to the $$$i$$$-th vertex. You can perform the following operations any number of times: \n \n Select a subset $$$S$$$ of white vertices such that no two nodes in $$$S$$$ are connected by an edge, or have the same distance to node $$$1$$$. Formally, $$$S$$$ should satisfy for all $$$x,y\\in S$$$ and $$$x\\neq y$$$, $$$d_x\\neq d_y$$$ and there are...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$2\\le n\\le 2\\cdot 10^5$$$)\u00a0\u2013 the number of vertices in the ",
+        "tags": [
+            "constructive algorithms",
+            "dfs and similar",
+            "greedy",
+            "trees"
+        ],
+        "tip": "This involves constructive algorithms, dfs and similar, greedy, trees. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "War Strategy",
+        "desc": "A war has broken out! You, as the country's top general, must strategize where to place your troops.\nThere are $$$n$$$ bases in a line, with the $$$k$$$-th of which being the home base for your army. Initially, there is only a single soldier at base $$$k$$$. Each day, the following happens in order:\n \n You give out an order by choosing a base $$$i$$$ ($$$1 \\leq i \\leq n$$$), and \nany\n number of soldiers inside that base (which is allowed to be $$$0$$$ or all soldiers in that base currently). Then, tell all soldiers you ordered to either move to base $$$i-1$$$ or base $$$i+1$$$. All soldiers must move in the same direction, and no soldier is allowed to move to the left of base $$$1$$$ or to the right of base $$$n$$$. \n Then, a new soldier moves onto base $$$k$$$. This soldier cannot be orde...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains three integers $$$n$$$, $$$m$$$, $$$k$$$ ($$$1 \\leq k \\leq n \\leq 10^5$$$, $$$1 \\leq m ",
+        "tags": [
+            "binary search",
+            "greedy",
+            "math",
+            "two pointers"
+        ],
+        "tip": "This involves binary search, greedy, math, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "New Year's Gifts",
+        "desc": "Monocarp has $$$n$$$ friends and decided to give a New Year's gift to each of them. He has also prepared $$$m$$$ boxes to place the gifts in; the beauty of the $$$i$$$-th box is $$$a_i$$$. Every box can contain at most one gift.\nMonocarp wants to give a gift worth at least $$$y_i$$$ coins to the $$$i$$$-th friend. Additionally, he knows that the $$$i$$$-th friend will be happy if \nat least one\n of the following conditions holds: \n \n the gift is in a box with beauty at least $$$x_i$$$; \n the gift is worth at least $$$z_i$$$ ($$$z_i  \\gt  y_i$$$). \nYour task is to help Monocarp calculate the maximum possible number of friends he can make happy if he has $$$k$$$ coins. \nNote that Monocarp must purchase a gift for each friend, and the gift may not necessarily come in a box\n....",
+        "constraints": "InputThe first line contains a single integer $$$t$$$ ($$$1 \\le t \\le 10^4$$$)\u00a0\u2014 the number of test cases.The first line of each test case contains three integers $$$n$$$, $$$m$$$ and $$$k$$$ ($$$1 \\le n, m \\le 2 \\cdot 10^5$$$; $$$1 \\le k \\le 10^{15}$$$).The second line contains $$$m$$$ integers $$$",
+        "tags": [
+            "binary search",
+            "data structures",
+            "greedy",
+            "sortings",
+            "two pointers"
+        ],
+        "tip": "This involves binary search, data structures, greedy, sortings, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Christmas Tree Decoration",
+        "desc": "A group of $$$n$$$ people decided to decorate the Christmas tree. They have $$$(n+1)$$$ boxes of decorations, numbered from $$$0$$$ to $$$n$$$. Initially, the $$$i$$$-th box contains $$$a_i$$$ decorations.\nWe say that a permutation $$$p$$$ of size $$$n$$$ (an array of size $$$n$$$ where each number from $$$1$$$ to $$$n$$$ appears exactly once) is \nfair\n if it is possible to hang all the decorations on the tree using the following process: \n \n person $$$p_1$$$ takes a decoration either from box $$$0$$$ or from box $$$p_1$$$, and hangs it on the tree; \n person $$$p_2$$$ takes a decoration either from box $$$0$$$ or from box $$$p_2$$$, and hangs it on the tree; \n and so on; \n after person $$$p_n$$$, person $$$p_1$$$ follows, and the process repeats until all the decoration are on the tree. \nD...",
+        "constraints": "InputThe first line contains a single integer $$$t$$$ ($$$1 \\le t \\le 5000$$$)\u00a0\u2014 the number of test cases.The first line of each test case contains a single integer $$$n$$$ ($$$1 \\le n \\le 50$$$).The second line contains $$$(n+1)$$$ integers $$$a_0, a_1, \\dots, a_n$$$ ($$$0 \\le a_i \\le 10^6$$$).",
+        "tags": [
+            "combinatorics",
+            "dp",
+            "greedy",
+            "math"
+        ],
+        "tip": "This involves combinatorics, dp, greedy, math. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Medical Parity",
+        "desc": "Nurse Mira works in an allergy clinic. For each patient Mira tests $$$n$$$ allergens in a fixed order. The outcome of the tests is written down as a binary string $$$x$$$ of length $$$n$$$: for each allergen, 1 means a positive reaction and 0 means no reaction.\nTo analyze how the reactions are distributed, Mira also writes a \nparity control string\n for $$$x$$$. For a binary string $$$x$$$ of length $$$n$$$, the parity control string $$$y$$$ is defined as follows. For every position $$$i$$$ ($$$1 \\le i \\le n$$$), let $$$c_i$$$ be the number of characters equal to 1 among the first $$$i$$$ characters of $$$x$$$ (including position $$$i$$$). The parity control string $$$y$$$ is the binary string of length $$$n$$$ such that $$$y_i = c_i \\mod 2$$$ for all $$$i$$$ ($$$1 \\le i \\le n$$$). In other...",
+        "constraints": "InputThe first line of the input contains the number of test cases $$$t$$$. The $$$2t$$$ lines follow\u00a0\u2014 two lines for each test case. The first line of each test case contains a non-empty binary string $$$x'$$$ consisting of characters 0 and 1. The second line contains a binary string $$$y'$$$ consi",
+        "tags": [
+            "dp",
+            "strings"
+        ],
+        "tip": "This involves dp, strings. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Fragmented Nim",
+        "desc": "The classical game of Nim goes as follows. There are $$$n$$$ piles of stones, and pile $$$i$$$ initially consists of $$$a_i$$$ stones. Alice and Bob take turns; Alice goes first. On their turn, a player chooses any non-empty pile and removes any positive number of stones from it. The player who takes the last stone wins.\nAfter playing a lot of Nim, Alice and Bob decided to vary the rules a little bit. In this variation, the player whose turn it is does not choose a pile\u00a0\u2014 \ntheir opponent\n does it for them! However, the player still gets to decide the number of stones to remove from that pile.\nAlice still moves first. On Alice's turn Bob chooses any non-empty pile, and then Alice removes any positive number of stones from it. Similarly, on Bob's turn Alice chooses any non-empty pile, and th...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows.The first line of each test case contains a single integer $$$n$$$, denoting the number of piles ($$$1 \\le n \\le 2 \\cdot 10^5$$$).",
+        "tags": [
+            "games"
+        ],
+        "tip": "This involves games. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Insolvable Disks",
+        "desc": "You are given $$$n$$$ different integer points $$$x_1  \\lt  x_2  \\lt  \\ldots  \\lt  x_n$$$ on the X-axis of the plane. For each $$$1 \\le i \\le n$$$, you have to pick a real value $$$r_i  \\gt  0$$$ and draw a disk with radius $$$r_i$$$ and center $$$x_i$$$ such that no two disks overlap.\nYou want to choose values $$$r_i$$$ in such a way that the number of tangent pairs of disks is maximized, and you have to find this maximum value.\nWe say that two disks overlap if the area of their intersection is positive. In particular, two outer tangent disks \ndo not\n overlap....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$1 \\le n \\le 2\\cdot10^6$$$)\u00a0\u2014 the number of points in that ",
+        "tags": [
+            "data structures",
+            "dp",
+            "greedy",
+            "math"
+        ],
+        "tip": "This involves data structures, dp, greedy, math. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "XOR-factorization",
+        "desc": "Ostad thinks that the usual way of factoring numbers is too mathematical, so he invented a new notion called \nXOR-factorization\n, which is more computer-science-like. For a given integer $$$n$$$, a sequence of integers $$$a_1, a_2, \\ldots, a_k$$$ with $$$0 \\le a_i \\le n$$$ for all $$$i$$$ is called a \nXOR-factorization\n of $$$n$$$ if and only if $$$$$$ a_1 \\oplus a_2 \\oplus \\cdots \\oplus a_k = n, $$$$$$ where $$$\\oplus$$$ denotes the \nbitwise XOR operation\n. \nYou are given integers $$$n$$$ and $$$k$$$. Find a \nXOR-factorization\n $$$a_1, a_2, \\ldots, a_k$$$ of $$$n$$$ that maximizes the sum $$$a_1 + a_2 + \\cdots + a_k$$$.\nIt can be proven that under the problem conditions, a \nXOR-factorization\n always exists....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. Each of the next $$$t$$$ lines contains two integers $$$n$$$ and $$$k$$$ ($$$1 \\le n \\le 10^9$$$, $$$1 \\le k \\le 10^5$$$).It is g",
+        "tags": [
+            "bitmasks",
+            "constructive algorithms",
+            "dp",
+            "greedy",
+            "number theory"
+        ],
+        "tip": "This involves bitmasks, constructive algorithms, dp, greedy, number theory. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Blackslex and Girls",
+        "desc": "After failing to pick up a girl using De Bruijn sequence of fixed-length bitstrings, Blackslex has turned his attention towards politics.\nDue to his high charisma, he is now in charge of drawing borders for the $$$n$$$ voting districts of his country. In Blackslex's country, there are $$$x$$$ voters for party A and $$$y$$$ voters for party B. Using his amazing drawing skills, he can allocate voters from any party into any district of his choice. \nHis history with bitstrings has led him to wonder if he can allocate voters such that the winner of each district follows a certain bitstring pattern. To avoid suspicion, he must also allocate at least $$$p_i$$$ voters into each district. Tell him if it is possible!\nFormally, you are given a binary string $$$s$$$ of length $$$n$$$, an array $$$p$$...",
+        "constraints": "InputThe first line contains a single integer $$$t$$$ ($$$1 \\leq t \\leq 10^4$$$)\u00a0\u2014 the number of test cases.The first line of each test case contains three integers $$$n$$$, $$$x$$$, and $$$y$$$ ($$$1 \\leq n \\leq 2 \\cdot 10^5$$$, $$$1 \\leq x, y \\leq 10^9$$$).The second line contains a binary string ",
+        "tags": [
+            "constructive algorithms",
+            "geometry",
+            "math"
+        ],
+        "tip": "This involves constructive algorithms, geometry, math. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Xmas or Hysteria",
+        "desc": "Mass Hysteria\n (Hearthstone)\n$$$\\color{white}{\\text{You are sus}}$$$\nFranklin is plotting a Christmas attack where he casts the spell \nMass Hysteria\n on a village of elves.\nThere are $$$n$$$ elves numbered $$$1$$$ to $$$n$$$, where elf $$$i$$$ has a health value of $$$h_i$$$ and an attack value of $$$a_i$$$. \nInitially, $$$h_i=a_i$$$ for all $$$i$$$, and all $$$a_i$$$ are distinct.\n Elf $$$i$$$ is alive if and only if its health is positive (i.e., $$$h_i \\gt 0$$$).\nWhen Franklin casts \nMass Hysteria\n, the following process is repeated: \n \n Choose a pair of distinct living elves $$$x$$$ and $$$y$$$ ($$$h_x,h_y \\gt 0$$$) such that elf $$$x$$$ has \nnot\n attacked before. If no such pair exists, terminate the process. \n Then, elf $$$x$$$ attacks elf $$$y$$$, decreasing $$$h_y$$$ by $$$a_x$$$. A...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$ and $$$m$$$ ($$$2\\le n\\le 2\\cdot 10^5, 0\\le m\\le n$$$) \u2014 the numbe",
+        "tags": [
+            "constructive algorithms",
+            "greedy",
+            "implementation",
+            "math"
+        ],
+        "tip": "This involves constructive algorithms, greedy, implementation, math. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Fibonacci Paths",
+        "desc": "You are given a \ndirected graph\n consisting of $$$n$$$ vertices and $$$m$$$ edges. Each vertex $$$v$$$ corresponds to a positive number $$$a_v$$$. Count the number of distinct \nsimple paths\n$$$^{\\text{\u2217}}$$$ consisting of at least two vertices, such that the sequence of numbers written at the vertices along the path forms a generalized Fibonacci sequence.\nIn this problem, we will consider that the sequence of numbers $$$x_0, x_1, \\ldots, x_k$$$ forms a generalized Fibonacci sequence if:\n \n $$$x_0, x_1$$$ are arbitrary natural numbers. \n $$$x_i = x_{i - 2} + x_{i - 1}$$$ for all $$$2 \\le i \\le k$$$. \nNote that a generalized Fibonacci sequence consists of at least two numbers.\nSince the answer may be large, output it modulo $$$998\\,244\\,353$$$.\n$$$^{\\text{\u2217}}$$$A simple path in a directed gr...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains two numbers $$$n$$$, $$$m$$$ ($$$2 \\le n \\le 2 \\cdot 10^5$$$, $$$1 \\le m \\le 2 \\cdot 10",
+        "tags": [
+            "data structures",
+            "dp",
+            "graphs",
+            "sortings"
+        ],
+        "tip": "This involves data structures, dp, graphs, sortings. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Wishing Cards",
+        "desc": "It is said that writing wishing cards on New Year's Eve can bring good luck. You have written wishing cards and plan to give them to Little A.\nYou have invited $$$n$$$ friends to help you deliver the wishing cards. You plan to give the $$$i$$$-th friend $$$b_i$$$ wishing cards. The friends will visit Little A's house in the order of $$$1$$$ to $$$n$$$, and each will hand over all his $$$b_i$$$ wishing cards to Little A. Little A always remembers the friend who gives her the most wishing cards, so after the $$$j$$$-th friend's visit, she gains happiness equal to the largest number of cards received so far, that is, $$$\\max(b_1, b_2, \\ldots, b_j)$$$.\nThe $$$i$$$-th friend can carry at most $$$a_i$$$ cards, and the total number of cards cannot exceed $$$k$$$. Your task is to optimally choose ...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^3$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$ and $$$k$$$ ($$$1 \\le n \\le 10^5$$$, $$$1 \\le k \\le 360$$$), the n",
+        "tags": [
+            "dp"
+        ],
+        "tip": "This involves dp. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Taiga's Carry Chains",
+        "desc": "Miracles don't happen to those who just wait.\n\u2014 \nToradora!\nAfter classes at Ohashi High School, Ryuuji hands Taiga a positive integer $$$n$$$ and sets a simple challenge.\nThey will play for exactly $$$k$$$ moves. In a single move, Taiga chooses a non-negative integer $$$\\ell$$$ and sets $$$n \\gets n + 2^{\\ell}$$$.\nRyuuji defines the \nscore\n of one move as the number of binary carries that occur when adding $$$2^{\\ell}$$$ to the current number in base $$$2$$$. The total \nscore\n is the sum of \nscore\n over all $$$k$$$ moves.\nTaiga wants the total \nscore\n to be as large as possible after $$$k$$$ moves. What is the maximum total \nscore\n she can achieve?...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 1000$$$). The description of the test cases follows. The only line of each test case contains two integers $$$n$$$ and $$$k$$$ ($$$1 \\le n  \\lt  2^{30}$$$, $$$0 \\le k \\le 10^9$$$) \u2014 ",
+        "tags": [
+            "bitmasks",
+            "brute force",
+            "dp",
+            "greedy",
+            "math"
+        ],
+        "tip": "This involves bitmasks, brute force, dp, greedy, math. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Cluster Computing System",
+        "desc": "The ICPC company plans to build a cluster computing system consisting of $$$n$$$ servers. Each server has a \ndatabase protocol type\n represented by a positive integer. Specifically, the $$$i$$$-th server has a protocol type $$$p_i$$$.\nInitially, all servers are independent. The company wants to establish connections between servers so that, in the resulting network, every server can reach every other server (either directly or indirectly).\nTo achieve full connectivity, you may establish several connections. Each time you establish a connection, you must choose two servers $$$u$$$ and $$$v$$$ ($$$u  \\lt  v$$$). The cost of establishing the connection between $$$u$$$ and $$$v$$$ is defined as the \ncommon protocol\n of the databases in the range from $$$u$$$ to $$$v$$$, calculated as $$$\\gcd(p...",
+        "constraints": "InputThe first line contains a single integer $$$n$$$, representing the number of servers.The second line contains $$$n$$$ positive integers $$$p_1, p_2, \\ldots, p_n$$$, where $$$p_i$$$ is the database protocol type of the $$$i$$$-th server.  $$$2\\leq n\\leq 2\\times 10^5$$$  $$$1\\leq p_i \\leq 10^9$$$",
+        "tags": [
+            "graphs",
+            "greedy",
+            "math"
+        ],
+        "tip": "This involves graphs, greedy, math. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Buses",
+        "desc": "There is a long straight road of length $$$\\ell$$$ meters, where \nposition $$$p$$$\n denotes the point on the road that is $$$p$$$ meters away from the starting point. Along this road, there are $$$n$$$ buses moving in the positive direction, each traveling at the \nsame constant speed\n of $$$x$$$ meters per minute. The $$$i$$$-th bus is currently at position $$$s_i$$$ and continues moving until it reaches its designated destination at position $$$t_i$$$. Once a bus reaches its destination, it ceases operation and all passengers must disembark.\nThere are also $$$m$$$ people who wish to reach the end of the road (position $$$\\ell$$$). The current position of the $$$i$$$-th person is $$$p_i$$$, and each person can walk at a speed of \nat most\n $$$y$$$ meters per minute. If a person is at the sa...",
+        "constraints": "InputThe first line contains five integers $$$n$$$, $$$m$$$, $$$\\ell$$$, $$$x$$$ and $$$y$$$, representing the number of buses, the number of people, the length of the road, the speed of the buses, and the walking speed of the people, respectively.The $$$i$$$-th of the following $$$n$$$ lines contai",
+        "tags": [
+            "greedy",
+            "sortings"
+        ],
+        "tip": "This involves greedy, sortings. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Rae Taylor and Trees (hard version)",
+        "desc": "\"To think a commoner would even fathom sitting next to me. Know your place!\"\n\u2014 Claire Fran\u00e7ois\nThis is the hard version of the problem. The only difference between the easy and hard versions is that the hard version asks you to construct an example of a satisfactory tree.\nAs an Earth mage, Rae has mastered the spell of growing trees! But Manaria brags that she can grow a more impressive species of trees. Rae remembers that the most rare type of tree can be grown using a formula represented by a certain permutation \u2014 please help her construct it!\nYou are given a permutation$$$^{\\text{\u2217}}$$$ $$$p$$$ of length $$$n$$$.\nDetermine if there exists an undirected tree with $$$n$$$ vertices labeled $$$1, 2, \\dots, n$$$, satisfying the following condition: \n \n Let $$$u$$$ and $$$v$$$ ($$$1\\leq {\\col...",
+        "constraints": "InputThe first line contains a single integer $$$t$$$ ($$$1 \\leq t \\leq 10^4$$$) \u00a0\u2014 the number of test cases.The first line of each test case contains a single integer $$$n$$$ ($$$2\\leq n\\leq 2\\cdot 10^5$$$).The second line of each test case contains $$$n$$$ integers, $$$p_1, p_2, \\dots, p_n$$$ ($$$",
+        "tags": [
+            "binary search",
+            "constructive algorithms",
+            "data structures",
+            "dp",
+            "dsu",
+            "greedy",
+            "implementation",
+            "trees"
+        ],
+        "tip": "This involves binary search, constructive algorithms, data structures, dp, dsu, greedy, implementation, trees. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Removal of a Sequence (Easy Version)",
+        "desc": "This is the easy version of the problem. The difference between the versions is the constraint on $$$x$$$; in this version, $$$x \\le 10^5$$$.\nPolycarp has a sequence of all natural numbers from $$$1$$$ to $$$10^{12}$$$. He decides to modify this sequence by performing the following action $$$x$$$ times:\n \n Simultaneously remove all numbers at positions $$$y$$$, $$$2 \\cdot y$$$, $$$3 \\cdot y$$$, ..., $$$m \\cdot y \\le n$$$, where $$$n$$$ is the length of the current sequence. \nAfter that, Polycarp wants to find the $$$k$$$-th number in the remaining sequence or determine that the length of the resulting sequence is less than $$$k$$$. \nHelp Polycarp solve this problem!\nConsider an example. Let $$$x = 2$$$, $$$y = 3$$$, $$$k = 5$$$, then:\n \n \nThe numbers crossed out with a red line were remove...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10$$$). The description of the test cases follows. The only line of each test case contains three integers $$$x$$$, $$$y$$$, $$$k$$$ ($$$1 \\le x \\le \\bf{10^{5}}$$$, $$$1 \\le y, k \\le",
+        "tags": [
+            "binary search",
+            "implementation",
+            "math",
+            "number theory"
+        ],
+        "tip": "This involves binary search, implementation, math, number theory. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Mukhammadali and the Smooth Array",
+        "desc": "Muhammadali has an integer array $$$a_1,\\dots,a_n$$$. He can change (replace) any subset of positions; changing position $$$i$$$ costs $$$c_i$$$ and replaces $$$a_i$$$ with any integer of his choice. The positions that he does not change must retain their original values.\nAfter all changes, we call an index $$$i$$$ ($$$1 \\le i  \\lt  n$$$) a \ndrop\n if the final value at position $$$i$$$ is strictly greater than the final value at position $$$i+1$$$. Muhammadali wants the final array to contain no \ndrops\n.\nFind the minimum cost of changes required to ensure that there are no \ndrops\n in the array....",
+        "constraints": "InputThe first line contains an integer $$$t$$$ ($$$1 \\le t \\le 5000$$$) \u2014 the number of test cases.Each test case consists of three lines:The first line contains a single integer $$$n$$$ ($$$1 \\le n \\le 8000$$$) \u2014 the length of the arrays.The second line contains $$$n$$$ integers $$$a_1, a_2, \\dots",
+        "tags": [
+            "data structures",
+            "dp"
+        ],
+        "tip": "This involves data structures, dp. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Tree, TREE!!!",
+        "desc": "Roots change, but the tree stands strong \u2014 so should your logic.\n \nBehruzbek received \na tree\n$$$^{\\text{\u2217}}$$$ with $$$n$$$ nodes. For a chosen \nroot\n$$$^{\\text{\u2020}}$$$ $$$r$$$, Behruzbek wants to find \ncuteness\n of the tree.\nConsider every set of $$$k$$$ distinct nodes of the tree. For each such set, compute its \nlowest common ancestor\n (\nLCA\n) in the tree when it is rooted at $$$r$$$. Let $$$S_r$$$ be the set of all distinct nodes obtained this way; then \ncuteness\n of the tree is $$$|S_r|$$$, where $$$|S|$$$ means the number of distinct elements.\nAfter discovering the \ncuteness\n of trees, Behruzbek became interested in finding the \nkawaiiness\n of the tree! \nKawaiiness\n is defined as:\n$$$$$$ \\sum_{r = 1}^{n} |S_r| = |S_1| + |S_2| + \\dots + |S_n| $$$$$$\nUnfortunately, Behruzbek is feeling ...",
+        "constraints": "InputThe first line contains the number of test cases $$$t$$$ ($$$1 \\leq t \\leq 10^{4}$$$). The first line of each test case contains two integers $$$n$$$ and $$$k$$$ ($$$2 \\leq k \\leq n \\leq 2\\cdot 10^{5}$$$) \u2014 the number of vertices in the tree and the number of distinct integers to be chosen.The ",
+        "tags": [
+            "dfs and similar",
+            "dp",
+            "math",
+            "trees"
+        ],
+        "tip": "This involves dfs and similar, dp, math, trees. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "khba Loves to Sleep!",
+        "desc": "khba has $$$n$$$ friends, each standing on a line at position $$$a_i$$$, and each of them is in the range $$$[0, x]$$$.\nThey all want to come to him. One of his friends, Isamatdin, gave him $$$k$$$ teleports. Each friend will walk to the nearest teleport (choosing the shortest distance). Once a friend reaches a teleport, khba and the friend can instantly meet.\nBut khba is so tired that he'll be sleeping while his friends are walking toward him. Now he wants to choose $$$k$$$ teleport positions so that their positions are distinct and lie within the range $$$[0, x]$$$, in order to maximize the time it takes for the first friend who reaches a teleport to reach it. Assume that friends move at the same speed. \nSince khba isn't good at calculations, you should output the $$$k$$$ chosen teleport...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains a single integer $$$t$$$ ($$$1 \\leq t \\leq 10^4$$$)\u00a0\u2014 the number of test cases. The description of the test cases follows.The first line of each test case contains three integers $$$n$$$, $$$k$$$, and $$$x$$$ ($$$1 \\leq n, k \\leq 2",
+        "tags": [
+            "binary search",
+            "data structures",
+            "geometry",
+            "greedy",
+            "implementation"
+        ],
+        "tip": "This involves binary search, data structures, geometry, greedy, implementation. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Marble Council",
+        "desc": "You are given a multiset $$$a$$$, which consists of $$$n$$$ integers $$$a_1,a_2,\\ldots,a_n$$$. You would like to generate a new multiset $$$s$$$ through the following procedure:\n \n Partition $$$a$$$ into any number of non-empty multisets $$$x_1,x_2,\\ldots,x_k$$$, such that each element of $$$a$$$ belongs to exactly one of these multisets. \n Initially, $$$s$$$ is empty. From each $$$x_i$$$, choose \none\n of its \nmodes\n$$$^{\\text{\u2217}}$$$ and insert it into $$$s$$$. \nPlease count the number of different multisets $$$s$$$ that can be generated through the procedure, modulo $$$998\\,244\\,353$$$.\nPlease note that the number of different \nmultisets\n is counted, which means that the order of elements does not matter. However, the count of each element does matter, i.e. $$$\\{1,1,2\\},\\{1,2\\},\\{1,1,2,2\\...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 5000$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$1\\le n\\le5000$$$)\u00a0\u2014 the size of multiset $$$a$$$.The secon",
+        "tags": [
+            "dp",
+            "math",
+            "sortings"
+        ],
+        "tip": "This involves dp, math, sortings. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Copy String",
+        "desc": "Given two strings $$$s$$$ and $$$t$$$ of length $$$n$$$, you aim to transform $$$s$$$ into $$$t$$$ through a series of the following operations:\n \n Construct a new string $$$s'$$$ of length $$$n$$$,where $$$s'_1=s_1$$$. For each $$$1  \\lt  i \\le n$$$, $$$s'_i$$$ can be either $$$s_i$$$ or $$$s_{i-1}$$$. Then replace $$$s$$$ with $$$s'$$$. \nYour task is to achieve this transformation using \nthe minimum number of operations\n. You also need to output the solution by printing the constructed string $$$s'$$$ after each operation. If the transformation cannot be achieved in less than or equal to $$$k_{\\mathrm{max}}$$$ operations, output \n-1\n....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$, $$$k_{\\mathrm{max}}$$$ ($$$1 \\le n \\cdot k_{\\mathrm{max}} \\le 10^",
+        "tags": [
+            "greedy",
+            "implementation",
+            "strings",
+            "two pointers"
+        ],
+        "tip": "This involves greedy, implementation, strings, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Monopati",
+        "desc": "You are given a grid $$$a$$$ of $$$2$$$ rows and $$$n$$$ columns, where every cell has value from $$$1$$$ to $$$2n$$$.\nLet $$$f(l, r)$$$, where $$$1 \\le l \\le r \\le 2n$$$, represent a binary$$$^{\\text{\u2217}}$$$ grid $$$b$$$ of $$$2$$$ rows and $$$n$$$ columns, such that $$$b_{i, j} = 1$$$ if and only if $$$l \\le a_{i, j} \\le r$$$. Note that cell $$$(i, j)$$$ denotes the cell $$$i$$$ rows from the top and $$$j$$$ columns from the left.\nCount the number of pairs of integers $$$(l, r)$$$ such that $$$1 \\le l \\le r \\le 2n$$$, and in $$$f(l, r)$$$ there exists a \ndown-right\n path of adjacent cells$$$^{\\text{\u2020}}$$$ with value of $$$1$$$ from cell $$$(1, 1)$$$ to $$$(2, n)$$$.\n$$$^{\\text{\u2217}}$$$A grid is considered binary if and only if every cell of it has value of $$$\\mathtt{0}$$$ or $$$\\mathtt{1}$...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$2 \\le n \\le 2 \\cdot 10^5$$$)\u00a0\u2014 the number of columns in th",
+        "tags": [
+            "brute force",
+            "combinatorics",
+            "dp",
+            "math",
+            "two pointers"
+        ],
+        "tip": "This involves brute force, combinatorics, dp, math, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Siga ta Kymata",
+        "desc": "You are given a permutation$$$^{\\text{\u2217}}$$$ $$$p$$$ of every integer from $$$1$$$ to $$$n$$$. You also own a binary$$$^{\\text{\u2020}}$$$ string $$$s$$$ of size $$$n$$$ where $$$s_i = \\mathtt{0}$$$ for all $$$1 \\le i \\le n$$$. You may do the following operation at most $$$5$$$ times:\n \n Choose any two integers $$$l$$$ and $$$r$$$ such that $$$1 \\le l \\le r \\le n$$$. Then, for every $$$i$$$ such that $$$l  \\lt  i  \\lt  r$$$ and $$$\\min(p_l, p_r)  \\lt  p_i  \\lt  \\max(p_l, p_r)$$$ hold at the same time, you will set $$$s_i$$$ to $$$\\mathtt{1}$$$. \nYou are also given a binary string $$$x$$$ of size $$$n$$$. After performing operations, it must hold for every $$$1 \\le i \\le n$$$ that if $$$x_i = \\mathtt{1}$$$, then $$$s_i = \\mathtt{1}$$$. Note that if $$$x_i = \\mathtt{0}$$$, then $$$s_i$$$ can have...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$3 \\le n \\le 2 \\cdot 10^5$$$)\u00a0\u2014 the size of the array.The s",
+        "tags": [
+            "constructive algorithms",
+            "greedy",
+            "implementation",
+            "math"
+        ],
+        "tip": "This involves constructive algorithms, greedy, implementation, math. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Beautiful Palindromes",
+        "desc": "We call an array $$$[b_1, b_2, \\dots, b_m]$$$ of length $$$m$$$ \npalindromic\n if the following condition holds: \n \n $$$b_i = b_{m-i+1}$$$ for all $$$1 \\le i \\le m$$$ \nIn other words, an array is palindromic if it reads the same forward and backward.\nYou are given an array $$$[a_1, a_2, \\dots , a_n]$$$ of $$$n$$$ integers where $$$1 \\le a_i \\le n$$$ and an integer $$$k$$$.\nYou are required to perform the following operation \nexactly\n $$$k$$$ times: \n \n choose an integer $$$x$$$ such that $$$1 \\le x \\le n$$$, \n append $$$x$$$ to the end of the array $$$a$$$. \nYour goal is to perform these $$$k$$$ operations in such a way that the number of palindromic subarrays$$$^{\\text{\u2217}}$$$ in the resulting array is minimized.\nOutput the $$$k$$$ integers you chose for each operation, in the order they we...",
+        "constraints": "InputThe first line of input contains a single integer $$$t$$$ ($$$1 \\le t \\le 10^4$$$) \u2014 the number of test cases.The first line of each test case contains two integers $$$n$$$ and $$$k$$$ ($$$3 \\le n \\le 2\\cdot10^5, 1 \\le k \\le n$$$) \u2014 the length of the array $$$a$$$.The second line of each test c",
+        "tags": [
+            "constructive algorithms",
+            "greedy",
+            "schedules"
+        ],
+        "tip": "This involves constructive algorithms, greedy, schedules. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Make Connected",
+        "desc": "You are given an $$$n \\times n$$$ grid where some cells are colored black, and the rest are white. You may paint some of the white cells black to achieve the following conditions:\n There is at least one black cell. \n All black cells must be orthogonally connected, that is, it should be possible to go from any black cell to any other by crossing several vertical or horizontal cell borders while visiting \nonly black\n cells. \nYou can't go directly through the corner of a cell.\n \n There are no three consecutive black cells aligned vertically or horizontally.\nYou can't paint black cells white.\nDetermine whether it is possible to paint some white cells black in order to satisfy all the conditions....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 1000$$$). The description of the test cases follows. The first line contains an integer $$$n$$$ ($$$1 \\leq n \\leq 100$$$)\u00a0\u2014 the size of the grid.The following $$$n$$$ lines contain $",
+        "tags": [
+            "brute force",
+            "implementation"
+        ],
+        "tip": "This involves brute force, implementation. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "MAD Interactive Problem",
+        "desc": "This is an interactive problem.\n \nThere is a secret sequence $$$a_1, a_2, \\ldots, a_{2n-1},a_{2n}$$$, which contains each integer from $$$1$$$ to $$$n$$$ \nexactly twice\n.\nYour task is to guess the sequence by using queries of the following type:\n \n \"? $$$k\\;j_1\\;j_2\\;\\ldots\\;j_k$$$\"\u00a0\u2014 select the integer $$$k$$$ ($$$1 \\le k \\le 2n$$$) and $$$k$$$ \ndistinct\n indices $$$j_1, j_2, \\ldots, j_k$$$ ($$$1 \\le j_1 , j_2 , \\ldots , j_k \\le 2n$$$). In response to the query, the jury will return $$$\\text{MAD}([a_{j_1}, a_{j_2}, \\ldots, a_{j_k}])$$$. \nWe define the $$$\\operatorname{MAD}$$$ (Maximum Appearing Duplicate) of an integer sequence as the largest integer that appears at least twice. Specifically, if there is no number that appears at least twice, the $$$\\operatorname{MAD}$$$ value is $$$0$$$....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 3000$$$). The description of the test cases follows. The first line of each test case contains one integer $$$n$$$ ($$$2 \\le n \\le 300$$$).It is guaranteed that the sum of $$$n^2$$$ ",
+        "tags": [
+            "constructive algorithms",
+            "implementation",
+            "interactive"
+        ],
+        "tip": "This involves constructive algorithms, implementation, interactive. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Adjusting Drones",
+        "desc": "PIXL - This Time\n\u2800\nYou are managing a fleet of $$$n$$$ drones, each with an energy level $$$a_1, \\ldots, a_n$$$. You are also given a positive integer $$$k$$$, which represents the maximum number of drones allowed to share the same energy level.\nTo prevent overloads, the drones automatically perform energy balancing operations as follows. While there exists an energy level that appears strictly more than $$$k$$$ times, they execute the following steps:\n \n first, every drone $$$i$$$ whose energy $$$a_i$$$ appears earlier (that is, there exists $$$j  \\lt  i$$$ with $$$a_j = a_i$$$) is marked; \n then, for each marked drone, its energy is increased by $$$1$$$ unit; \n then, the marks are removed. \nThe process stops once no energy level appears more than $$$k$$$ times. Determine how many energy ...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$, $$$k$$$ ($$$1 \\leq k \\leq n \\leq 2 \\cdot 10^5$$$)\u00a0\u2014 the number of",
+        "tags": [
+            "binary search",
+            "brute force",
+            "data structures",
+            "dp",
+            "dsu",
+            "greedy",
+            "implementation",
+            "sortings"
+        ],
+        "tip": "This involves binary search, brute force, data structures, dp, dsu, greedy, implementation, sortings. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Billion Players Game",
+        "desc": "NemesisTheory - Rose At Nightfall\n\u2800\nYou are following the world championship of the Billion Players Game. There are $$$10^9$$$ players competing, and you want to predict the final ranking $$$p$$$ of Godflex, your favorite streamer. After analyzing recent matches, you are sure that $$$l \\leq p \\leq r$$$, but you don't know anything else.\nThere are $$$n$$$ offers made by the in-game bookmaker. In the $$$i$$$-th offer, the bookmaker suggests an estimation $$$a_i$$$ for Godflex's final ranking. For each offer, you must choose exactly one of the following actions:\n \n Ignore the offer. \n Accept the offer by claiming that $$$p \\leq a_i$$$. If you are right, you earn $$$|p-a_i|$$$ robocoins; otherwise you lose $$$|p-a_i|$$$ robocoins. \n Accept the offer by claiming that $$$p \\geq a_i$$$. If you ar...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains three integers $$$n$$$, $$$l$$$, $$$r$$$ ($$$1 \\leq n \\leq 2 \\cdot 10^5$$$, $$$1 \\leq l",
+        "tags": [
+            "binary search",
+            "greedy",
+            "math",
+            "sortings",
+            "ternary search",
+            "two pointers"
+        ],
+        "tip": "This involves binary search, greedy, math, sortings, ternary search, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Find the Last Number",
+        "desc": "This is an interactive problem.\n \nThere is a hidden permutation$$$^{\\text{\u2217}}$$$ $$$p$$$ of length $$$n$$$. You are allowed to interact with it by asking the following query at most $$$2n$$$ times:\n \n Select two integers $$$i$$$ and $$$x$$$ such that $$$1\\le i\\le \\boldsymbol{n - 1}$$$ and $$$1\\le x\\le 10^9$$$. The grader will respond $$$\\mathtt{0}$$$ if $$$p_i \\mathbin{\\&} x$$$$$$^{\\text{\u2020}}$$$ is equal to zero, and $$$\\mathtt{1}$$$ otherwise. \nImportant\n: You cannot make queries involving the last element $$$p_n$$$ (because $$$i\\le n - 1$$$).\nYour goal is to determine the value of the last element of the permutation, $$$p_n$$$, using at most $$$2n$$$ queries.\nNote that the interactor is non-adaptive. This means that the hidden permutation $$$p$$$ is fixed at the beginning and will not cha...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^3$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$2 \\leq n \\leq 2 \\cdot 10^4$$$)\u00a0\u2014 the length of permutation",
+        "tags": [
+            "binary search",
+            "bitmasks",
+            "constructive algorithms",
+            "interactive"
+        ],
+        "tip": "This involves binary search, bitmasks, constructive algorithms, interactive. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Batteries",
+        "desc": "This is an interactive problem. Refer to the Interaction section below for better understanding.\nThere are $$$n$$$ ($$$2 \\le n \\le 40$$$) batteries numbered $$$1, 2, \\ldots, n$$$. Some of them work while the others don't. Let $$$a$$$ be the number of batteries that work. It is guaranteed that $$$\\mathbf{a \\geq 2}$$$.\nYou are given $$$n$$$ but \nnot\n $$$a$$$.\nThere is a flashlight which can hold two batteries and it only turns on when both batteries work. The batteries have been shuffled and you don't know which ones work and which ones don't. You can choose two batteries and try them in the flashlight. \nYou want to find a pair of batteries that work. However, you are worried about breaking the flashlight, so you want to limit the amount of trials you attempt.\nTherefore, you should find a pa...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 50$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$2 \\le n \\le 40$$$)\u00a0\u2014 the number of batteries.It is guarantee",
+        "tags": [
+            "brute force",
+            "constructive algorithms",
+            "graph matchings",
+            "graphs",
+            "interactive",
+            "math"
+        ],
+        "tip": "This involves brute force, constructive algorithms, graph matchings, graphs, interactive, math. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "The Ancient Wizards' Capes",
+        "desc": "There are $$$n$$$ wizards in a row numbered $$$1$$$ to $$$n$$$ from left to right. Each wizard has an invisibility cape which can be worn either on his left side or on his right side. Harry walks from the position of wizard $$$1$$$ until the position of wizard $$$n$$$ ($$$1 \\le n \\le 10^5$$$), and registers how many wizards he sees from each wizard's position. A wizard in position $$$j$$$ is visible from position $$$i$$$ if:\n \n \n Wizard $$$j$$$ wears his cape on his left side and $$$i \\ge j$$$. \n Wizard $$$j$$$ wears his cape on his right side and $$$i \\le j$$$. \nIn particular, note that wizard $$$i$$$ is visible from position $$$i$$$. \nHarry's list is very old but, after much work, you managed to decipher it. The list is an array $$$a$$$ of $$$n$$$ elements, where the $$$i$$$-th element $...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$1 \\le n \\le 10^5$$$)\u00a0\u2014 the length of $$$a$$$.The second li",
+        "tags": [
+            "brute force",
+            "greedy",
+            "implementation"
+        ],
+        "tip": "This involves brute force, greedy, implementation. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Catshock",
+        "desc": "A cat lives on a tree with $$$n$$$ nodes. The cat starts on node $$$1$$$, and you live on node $$$n$$$. You are going to leave the cat a note written in the parkour language to help it reach you.\nThe parkour language has two types of instructions: \n \n $$$1$$$\u00a0\u2014 This means that the cat should move to any adjacent node to it, if there are multiple options, it will pick one of them arbitrarily. If there are no adjacent nodes to it, then it will not move. \n $$$2\\,u$$$\u00a0\u2014 This means to destroy node $$$u$$$ and all adjacent edges to it. If the cat is currently on node $$$u$$$, it will die, so this should be avoided. If node $$$u$$$ was already destroyed, then nothing will happen. \nAdditionally, there cannot be two consecutive instances of the second instruction.\nUnfortunately, the parkour languag...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each testcase contains an integer $$$n$$$ ($$$2 \\le n \\le 2 \\cdot 10^5$$$)\u00a0\u2014 the size of the tree.Then $$$n - 1",
+        "tags": [
+            "constructive algorithms",
+            "dfs and similar",
+            "graphs",
+            "trees",
+            "two pointers"
+        ],
+        "tip": "This involves constructive algorithms, dfs and similar, graphs, trees, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Not Alone",
+        "desc": "A circular array $$$b$$$ of length $$$m$$$ is \nnice\n if every element has at least one adjacent element$$$^{\\text{\u2217}}$$$ that is equal to it. Formally, for every $$$1\\le i\\le m$$$, at least one of the following holds: $$$b_i = b_{(i+m-2)\\bmod m\\;+1}$$$, or $$$b_i = b_{i\\bmod m\\;+1}$$$, where $$$x \\bmod y$$$ denotes the remainder from dividing $$$x$$$ by $$$y$$$. \nYou are given a circular array $$$a$$$ of length $$$n$$$. In one operation, you may increase or decrease any element of $$$a$$$ by $$$1$$$. Your task is to determine the minimum number of operations required to make array $$$a$$$ nice. More formally, find the minimum value of $$$\\sum_{i=1}^n |b_i - a_i|$$$ among all nice circular arrays $$$b$$$ of length $$$n$$$.\n$$$^{\\text{\u2217}}$$$In a circular array of length $$$m$$$: \n \n For each...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$3\\le n\\le 2\\cdot 10^5$$$)\u00a0\u2014 the length of the circular arr",
+        "tags": [
+            "dp",
+            "greedy"
+        ],
+        "tip": "This involves dp, greedy. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Symmetrical Polygons",
+        "desc": "You are given $$$n$$$ sticks, where the $$$i$$$-th stick has a length of $$$a_i$$$. You want to choose a non-empty subset of these sticks and use them as the sides of a polygon. Each selected stick must be used entirely as a single side of the polygon. It is \nnot\n allowed for two or more sticks to be joined end-to-end in parallel to form a longer side.\nYour goal is to form a polygon that is symmetrical, strictly convex, and non-degenerate:\n \n \nSymmetrical\n: there exists a line of symmetry such that when the polygon is folded along this line, the two halves coincide exactly. \n \nStrictly convex\n: all its internal angles are strictly less than $$$180^\\circ$$$. \n \nNon-degenerate\n: no two consecutive sides coincide at least partially, no side has zero length, and no angle equals $$$180^\\circ$$$...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$3\\le n\\le 2\\cdot 10^5$$$)\u00a0\u2014 the number of sticks.The secon",
+        "tags": [
+            "constructive algorithms",
+            "geometry",
+            "greedy",
+            "implementation",
+            "sortings"
+        ],
+        "tip": "This involves constructive algorithms, geometry, greedy, implementation, sortings. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Division Versus Addition",
+        "desc": "For an array $$$b=[b_1,b_2,\\ldots,b_m]$$$ of length $$$m$$$ ($$$b_i \\geq 2$$$), consider the following two-player game played by Poby and Rekkles.\n \n The players take turns, with Poby moving first. \n On Poby's turn, he must choose an element $$$x \\ge 2$$$ and replace it with $$$\\left\\lfloor \\frac{x}{2} \\right\\rfloor$$$. In other words, he picks $$$i$$$ ($$$1 \\leq i \\leq m$$$) such that $$$b_i \\ge 2$$$, then does $$$b_i := \\left\\lfloor \\frac{b_i}{2} \\right\\rfloor$$$. \n On Rekkles' turn, he must choose an element $$$x \\ge 2$$$ from the array $$$b$$$ and replace it with $$$x+1$$$. In other words, he picks $$$i$$$ ($$$1 \\leq i \\leq m$$$) such that $$$b_i \\ge 2$$$, then does $$$b_i := b_i+1$$$. \nThe game ends once all elements in the array $$$b$$$ are equal to $$$1$$$.\nDefine the \nscore\n of the...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$ and $$$q$$$ ($$$1 \\le n, q \\le 250\\,000$$$)\u00a0\u2014 the length of the ar",
+        "tags": [
+            "games",
+            "greedy",
+            "math"
+        ],
+        "tip": "This involves games, greedy, math. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Grid Counting",
+        "desc": "ParagonX9 - HyperioxX\n\u2800\nAlice has a grid of size $$$n \\times n$$$. Initially, all cells are colored white. Alice wants to color some cells black satisfying certain properties.\nLet $$$(x_1, y_1), (x_2, y_2), \\ldots, (x_m, y_m)$$$ be the cells colored black. You are given an array $$$a$$$ of size $$$n$$$. The following conditions must be satisfied:\n \n For each row $$$k$$$ ($$$1 \\le k \\le n$$$), there exists exactly $$$a_k$$$ indices $$$i$$$ ($$$1 \\le i \\le m$$$) such that $$$x_i = k$$$. Less formally, there should be $$$a_k$$$ black cells in row $$$k$$$. \n For each $$$k$$$ ($$$1 \\le k \\le n$$$), there exists exactly one index $$$i$$$ such that $$$\\max(x_i, y_i) = k$$$. \n For each $$$k$$$ ($$$1 \\le k \\le n$$$), there exists exactly one index $$$i$$$ such that $$$\\max(x_i, n + 1 - y_i) = k$$$....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$2 \\le n \\le 2 \\cdot 10^5$$$).The second line of each test ",
+        "tags": [
+            "combinatorics",
+            "implementation",
+            "math"
+        ],
+        "tip": "This involves combinatorics, implementation, math. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Nezuko in the Clearing",
+        "desc": "Nezuko suddenly woke up on the number line at point $$$0$$$ and has $$$h$$$ health points. She wants to reach point $$$d$$$. In one turn, she can do \nexactly one\n of two things:\n \n rest in the shade and increase her current health by $$$1$$$; \n move from her current position $$$x$$$ to $$$x + 1$$$. \nEach movement decreases Nezuko's health; if the movement is the $$$j$$$-th consecutive movement, her health will decrease by $$$j$$$ points. If as a result of a move Nezuko's health drops to $$$0$$$ or below, she cannot make that move.\nFor example, if Nezuko initially had $$$7$$$ health points and $$$d=4$$$, her moves could look like this:\n \n Move from $$$0$$$ to $$$1$$$ and decrease health by $$$1$$$. Now she is at point $$$1$$$ with $$$6$$$ health points. \n Move from $$$1$$$ to $$$2$$$ and de...",
+        "constraints": "InputEach test consists of several test cases.The first line contains one integer $$$t$$$ ($$$1 \\le t \\le 10^4$$$) \u2014 the number of test cases. The following describes the test cases.The first line of each test case contains two integers $$$h$$$ and $$$d$$$ $$$(1\\le h,d \\le 10^9)$$$ \u2014 the number of h",
+        "tags": [
+            "binary search",
+            "math",
+            "ternary search"
+        ],
+        "tip": "This involves binary search, math, ternary search. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Hidden Knowledge of the Ancients",
+        "desc": "In the world of \nDeepwoken\n, there exists an ancient artifact \u2014 \nTablet of Infinite Knowledge\n, on which a sequence of $$$n$$$ mysterious symbols (each symbol is an integer) is engraved.\nIt is said that the true power of the artifact can only be revealed by finding all \nsacred fragments\n \u2014 continuous segments of the tablet that contain exactly $$$k$$$ distinct numbers, and their length must be between $$$l$$$ and $$$r$$$ (inclusive).\nFormally: Given a sequence $$$a$$$ of length $$$n$$$ and integers $$$k$$$, $$$l$$$, $$$r$$$. You need to find the number of such boundaries $$$b$$$ and $$$c$$$ such that: \n \n $$$1 \\le b \\le c \\le n$$$; \n among the elements [$$$a_{b}, a_{b + 1}, \\dots, a_{c}$$$] there are exactly $$$k$$$ distinct numbers; \n $$$l \\leq c - b + 1 \\leq r$$$....",
+        "constraints": "InputEach test consists of several test cases.The first line contains one integer $$$t$$$ ($$$1 \\le t \\le 10^4$$$) \u2014 the number of test cases.The following describes the test cases.The first line of each test case contains four integers: $$$n$$$, $$$k$$$, $$$l$$$, and $$$r$$$ $$$( 1 \\le k \\le n \\le ",
+        "tags": [
+            "data structures",
+            "two pointers"
+        ],
+        "tip": "This involves data structures, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Farmer John's Last Wish",
+        "desc": "Bessie has found an array $$$a$$$ of length $$$n$$$ on the floor. There appears to be a handwritten note lying next to the array, seemingly written by Farmer John. The note reads:\nHelp me, dear Bessie! Let $$$f(a)$$$ denote the maximum integer $$$k$$$ in the range $$$[1,n)$$$ such that $$$\\gcd(a_1, a_2, \\ldots, a_k)  \\gt  \\gcd(a_1, a_2, \\ldots, a_{k+1})$$$, or $$$0$$$ if no such $$$k$$$ exists.\nBessie decides to help FJ. She defines $$$g(a)$$$ to represent the maximum value of $$$f(a)$$$ over all possible reorderings of $$$a$$$.\nBessie decides to not only find $$$g(a)$$$, but also the value of $$$g(p)$$$ for all prefixes $$$p$$$ of $$$a$$$. Output $$$n$$$ integers, the $$$i$$$'th of which is $$$g([a_1, a_2, \\ldots, a_i])$$$....",
+        "constraints": "InputThe first line contains an integer $$$t$$$ ($$$1 \\leq t \\leq 10^4$$$) \u00a0\u2014 the number of test cases.The first line of each test case contains an integer $$$n$$$ ($$$1 \\leq n \\leq 2 \\cdot 10^5$$$).The following line contains $$$n$$$ space-separated integers $$$a_1, a_2, \\ldots, a_n$$$ ($$$1 \\leq a",
+        "tags": [
+            "binary search",
+            "data structures",
+            "math",
+            "number theory"
+        ],
+        "tip": "This involves binary search, data structures, math, number theory. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Gravity Falls",
+        "desc": "Farmer John has $$$n$$$ arrays $$$a_1, a_2, \\ldots, a_n$$$ that may have different lengths. He will stack the arrays on top of each other, resulting in a grid with $$$n$$$ rows. The arrays are left-aligned and can be stacked in any order he desires.\nThen, gravity will take place. Any cell that is not on the bottom row and does not have an element beneath it will fall down a row. This process will be repeated until there are no cells that satisfy the aforementioned constraint.\nOver all possible ways FJ can stack the arrays, output the lexicographically minimum bottom row after gravity takes place....",
+        "constraints": "InputThe first line contains $$$t$$$ ($$$1 \\leq t \\leq 1000$$$) \u00a0\u2014 the number of test cases.The first line of each test case contains $$$n$$$ ($$$1 \\leq n \\leq 2 \\cdot 10^5$$$).For the following $$$n$$$ lines, the first integer $$$k_i$$$ ($$$1 \\leq k \\leq 2 \\cdot 10^5$$$) denotes the length of $$$a_",
+        "tags": [
+            "greedy",
+            "implementation",
+            "sortings"
+        ],
+        "tip": "This involves greedy, implementation, sortings. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Game on Array",
+        "desc": "You are given an array $$$a$$$ of $$$n$$$ positive integers. Alice and Bob will play a game with this array. They will take alternating turns, with Alice going first.\nAt each turn, the player must choose a value $$$x \\gt 0$$$ that appears in $$$a$$$ at least once. Then, \n \n the player earns $$$1$$$ point for each value $$$x$$$ in the array, \n each value $$$x$$$ in the array is decreased by $$$1$$$ and becomes $$$x-1$$$. \n Note that the player can choose $$$x$$$ only if it is present in $$$a$$$ at the moment, so each valid move earns a positive amount of points. For example, if the array is $$$[3,8,5,8]$$$ and Alice chooses $$$x=8$$$, the array will become $$$[3,7,5,7]$$$ and Alice will earn $$$2$$$ points.\nThe game ends when no $$$x$$$ can be chosen; that is, when all the elements in the a...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^3$$$). The description of the test cases follows. The first line of each test case contains an integer $$$n$$$ ($$$1 \\leq n \\leq 2\\cdot 10^{5}$$$)\u00a0\u2014 the size of the array.The seco",
+        "tags": [
+            "games",
+            "greedy"
+        ],
+        "tip": "This involves games, greedy. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Rabbits",
+        "desc": "You have $$$n$$$ flower pots arranged in a line numbered from $$$1$$$ to $$$n$$$ left to right. Some of the pots contain flowers, while others are empty. You are given a binary string $$$s$$$ describing which pots contain flowers ($$$s_i = 1$$$) and which are empty ($$$s_i = 0$$$). You also have some rabbits, and you want to take a nice picture of rabbits and flowers. You want to put rabbits in every empty pot ($$$s_i = 0$$$), and for each rabbit, you can put it looking either to the left or to the right. Unfortunately, the rabbits are quite naughty, and they will try to jump, which will ruin the picture.\nEach rabbit will prepare to jump into the next pot in the direction they are looking, but they won't jump if there is a rabbit in that pot already or if there is another rabbit that prepa...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains an integer $$$n$$$ ($$$1 \\le n \\le 2 \\cdot 10^5$$$).The second line contains a binary s",
+        "tags": [
+            "constructive algorithms",
+            "dp",
+            "greedy",
+            "implementation"
+        ],
+        "tip": "This involves constructive algorithms, dp, greedy, implementation. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Max Sum OR (Easy Version)",
+        "desc": "This is the easy version of the problem. The difference between the versions is that in this version, $$$l=0$$$, and $$$r \\lt 2\\cdot 10^5$$$. You can hack only if you solved all versions of this problem.\n \nYou are given two integers $$$l$$$ and $$$r$$$ ($$$l\\le r$$$). \nLet $$$n = r - l + 1$$$. We will create two arrays $$$a$$$ and $$$b$$$, both consisting of $$$n$$$ integers. Initially, both $$$a$$$ and $$$b$$$ are equal to $$$[l, l+1, \\ldots, r]$$$. You have to reorder the array $$$a$$$ arbitrarily to maximize the following value:\n$$$$$$\\sum_{i=1}^n \\left (a_i\\;|\\;b_i \\right ).$$$$$$\nHere, $$$|$$$ denotes the \nbitwise OR operation\n. \nYou also need to construct a possible way to reorder the array $$$a$$$....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The only line of each test case contains two integers $$$l$$$ and $$$r$$$ ($$$0=l\\leq r \\lt 2\\cdot 10^5$$$) \u2014 the minimum and max",
+        "tags": [
+            "bitmasks",
+            "constructive algorithms",
+            "divide and conquer",
+            "greedy",
+            "trees"
+        ],
+        "tip": "This involves bitmasks, constructive algorithms, divide and conquer, greedy, trees. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Inversion Value of a Permutation",
+        "desc": "A permutation of length $$$n$$$ is an array of $$$n$$$ integers, where each number from $$$1$$$ to $$$n$$$ appears exactly once. An \ninversion\n in a permutation $$$p$$$ is a pair of indices $$$(i, j)$$$ such that $$$i  \\lt  j$$$ and $$$p_i  \\gt  p_j$$$.\nFor a permutation $$$p$$$, we define its \ninversion value\n as the number of its subsegments that contain at least one inversion. Formally, this is the number of pairs of integers $$$(l, r)$$$ ($$$1 \\le l  \\lt  r \\le n$$$) for which there exists a pair of indices $$$(i, j)$$$ satisfying the following conditions: $$$l \\le i  \\lt  j \\le r$$$ and $$$p_i  \\gt  p_j$$$.\nFor example, for the permutation $$$[3, 1, 4, 2]$$$, the inversion value is $$$5$$$.\nYou are given two integers $$$n$$$ and $$$k$$$. Your task is to construct a permutation of leng...",
+        "constraints": "InputThe first line contains one integer $$$t$$$ ($$$1 \\le t \\le 500$$$) \u2014 the number of test cases.Each test case consists of a single line containing two integers $$$n$$$ and $$$k$$$ ($$$2 \\le n \\le 30$$$; $$$0 \\le k \\le \\dfrac{n(n-1)}{2}$$$).",
+        "tags": [
+            "constructive algorithms",
+            "dfs and similar",
+            "dp"
+        ],
+        "tip": "This involves constructive algorithms, dfs and similar, dp. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Price Tags",
+        "desc": "Imagine that you are the owner of a store. Before the start of a new season, you decided to clear your store of leftover goods, and therefore you decided to hold a total sale.\nYou have $$$n$$$ different items in your store: the $$$i$$$-th item costs $$$c_i$$$ coins. Each item has a price tag with the corresponding price $$$c_i$$$. You decided to hold a sale in the format: \"we divided all the prices $$$x$$$ times.\" Formally, this means that you choose a common coefficient $$$x$$$, and during the sale, the $$$i$$$-th item will cost $$$\\left\\lceil \\frac{c_i}{x} \\right\\rceil$$$ coins (where $$$\\left\\lceil y \\right\\rceil$$$ denotes rounding up).\nTo avoid confusion among the customers, you need to pin new price tags with new prices on all items, but printing new price tags is costly. Specificall...",
+        "constraints": "InputThe first line contains a single integer $$$t$$$ ($$$1 \\le t \\le 10$$$) \u2014 the number of test cases.The first line of each test case contains two integers $$$n$$$ and $$$y$$$ ($$$1 \\le n \\le 2 \\cdot 10^5$$$; $$$1 \\le y \\le 10^9$$$)\u00a0\u2014 the number of items and the cost of printing one price tag.The",
+        "tags": [
+            "brute force",
+            "dp",
+            "math"
+        ],
+        "tip": "This involves brute force, dp, math. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Inversion Graph Coloring (Easy Version)",
+        "desc": "This is the easy version of the problem. The difference between the versions is that in this version, $$$n \\le 300$$$. You can hack only if you solved all versions of this problem.\n \nA sequence $$$b_1, b_2, \\ldots, b_k$$$ is called \ngood\n if there exists a coloring of each index $$$i$$$ in red or blue such that for every pair of indices $$$i  \\lt  j$$$ with $$$b_i  \\gt  b_j$$$, the colors assigned to $$$i$$$ and $$$j$$$ are different.\nYou are given a sequence $$$a_1, a_2, \\ldots, a_n$$$. Compute the number of good subsequences of the sequence, including the empty subsequence$$$^{\\text{\u2217}}$$$. Since the answer can be very large, output it modulo $$$10^9 + 7$$$.\n$$$^{\\text{\u2217}}$$$A sequence $$$b$$$ is a subsequence of a sequence $$$a$$$ if $$$b$$$ can be obtained from $$$a$$$ by the deletion ...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 100$$$). The description of the test cases follows. The first line contains an integer $$$n$$$ ($$$1 \\leq n \\leq 300$$$)\u00a0\u2014 the length of the sequenceThe second line contains $$$n$$$ ",
+        "tags": [
+            "combinatorics",
+            "data structures",
+            "dp",
+            "greedy",
+            "two pointers"
+        ],
+        "tip": "This involves combinatorics, data structures, dp, greedy, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Avoid Minimums",
+        "desc": "You are given an integer array $$$a_1, a_2, a_3, \\dots, a_n$$$. Your task is to make all elements of $$$a$$$ equal. In order to do it, you can perform the following operation at most $$$k$$$ times: \n \n choose any index $$$i$$$ from $$$1$$$ to $$$n$$$ and increase $$$a_i$$$ by one. \n You can choose any element of the array, but if the chosen $$$a_i$$$ is \nstrictly greater\n than the \ncurrent\n minimum of the array, you'll earn one coin.\nWhat is the maximum number of coins you can earn among all possible ways to make the array equal?...",
+        "constraints": "InputThe first line contains one integer $$$t$$$ ($$$1 \\le t \\le 1000$$$)\u00a0\u2014 the number of test cases. Next, $$$t$$$ cases follow (all cases are independent).The first line of each test case contains two integers $$$n$$$ and $$$k$$$ ($$$2 \\le n \\le 3 \\cdot 10^5$$$; $$$1 \\le k \\le 10^{12}$$$)\u00a0\u2014 the si",
+        "tags": [
+            "*special",
+            "greedy",
+            "math"
+        ],
+        "tip": "This involves *special, greedy, math. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Minimum on Subarrays",
+        "desc": "There is a variable $$$sum$$$, which is initially equal to $$$0$$$.\nThere is also a data structure that can perform the following operations:\n \n \npushback\n \nx\n\u00a0\u2014 adds an element with value $$$x$$$ to the end of the structure; \n \npushfront\n \nx\n\u00a0\u2014 adds an element with value $$$x$$$ to the beginning of the structure; \n \npopback\n\u00a0\u2014 removes the last element from the structure; \n \npopfront\n\u00a0\u2014 removes the first element from the structure; \n \nmin\n\u00a0\u2014 adds the value of the minimum element currently in the structure to the variable $$$sum$$$. \nThe operations \npopback\n, \npopfront\n, and \nmin\n cannot be applied to an empty structure!\nUsing this structure, you would like to be able to find the sum of the minimums of all non-empty subarrays of an array $$$a$$$ of $$$n$$$ elements.\nMore formally, your task...",
+        "constraints": "InputThe first line contains a single integer $$$n$$$ ($$$1 \\le n \\le 500$$$)\u00a0\u2014 the number of elements in the array.",
+        "tags": [
+            "*special",
+            "brute force"
+        ],
+        "tip": "This involves *special, brute force. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Ultimate Value",
+        "desc": "Let's define a function $$$f(a)$$$ for an array $$$a$$$ of length $$$n$$$ as $$$$$$f(a) = \\textrm{cost} + (a_1 - a_2 + a_3 - a_4 \\cdots a_n)$$$$$$ where $$$\\textrm{cost}$$$ is zero initially.\nNow consider the scenario where Alice and Bob are given an array $$$a$$$ of length $$$n$$$. They play a game taking at most $$$10^{100}$$$ turns alternately with Alice going first.\nIn each turn, they must perform any \none\n (only one) of the following operations: \n \n End the game for both Alice and Bob. \n Choose two indices $$$l,r$$$ with $$$1 \\le l \\le r \\le n$$$ and swap $$$a_l$$$ and $$$a_r$$$; this adds $$$(r - l)$$$ to the $$$\\textrm{cost}$$$. \nAssume that Alice tries to maximize $$$f(a)$$$ and Bob tries to minimize it. \nYour task is to determine the final value of $$$f(a)$$$ assuming both players...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$1 \\le n \\le 2\\cdot10^5$$$)\u00a0\u2014 the length of the array $$$a$",
+        "tags": [
+            "data structures",
+            "games",
+            "greedy"
+        ],
+        "tip": "This involves data structures, games, greedy. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "Maple and Tree Beauty (Easy Version)",
+        "desc": "This is the easy version of the problem. The difference between the versions is that in this version, the constraints on $$$t$$$ and $$$n$$$ are smaller. You can hack only if you solved all versions of this problem.\n \nMaple is given a rooted tree consisting of $$$n$$$ vertices numbered from $$$1$$$ to $$$n$$$, where the root has index $$$1$$$. Each vertex of the tree is labeled either zero or one. Unfortunately, Maple forgot how the vertices are labeled and only remembers that there are exactly $$$k$$$ zeros and $$$n - k$$$ ones.\nFor each vertex, we define the \nname\n of the vertex as the binary string formed by concatenating the labels of the vertices from the root to the vertex. More formally, $$$\\text{name}_1 = \\text{label}_1$$$ and $$$\\text{name}_u = \\text{name}_{p_u} + \\text{label}_u$$...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 50$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$ and $$$k$$$ ($$$2 \\leq n \\leq 1000$$$, $$$0 \\leq k \\leq n$$$)\u00a0\u2014 the ",
+        "tags": [
+            "brute force",
+            "dfs and similar",
+            "dp",
+            "graphs",
+            "trees"
+        ],
+        "tip": "This involves brute force, dfs and similar, dp, graphs, trees. Analyze the constraints carefully.",
+        "difficulty": "1800"
+    },
+    {
+        "title": "Antiamuny Wants to Learn Swap",
+        "desc": "For an array $$$b$$$ of length $$$m$$$, you may perform the following two operations:\n \n Select an index $$$1\\le i\\le m - 1$$$. Then, swap the values of $$$b_i$$$ and $$$b_{i + 1}$$$. \n Select an index $$$1\\le i\\le m - 2$$$. Then, swap the values of $$$b_i$$$ and $$$b_{i + 2}$$$. \n However, you can only perform operation $$$2$$$ \nat most once\n.\nWe define $$$f(b)$$$ as the minimum number of operations (using both operation 1 and operation 2) required to sort array $$$b$$$ in non-decreasing order, and $$$g(b)$$$ as the minimum number of operations required to sort array $$$b$$$ in non-decreasing order \nusing only operation 1\n.\nThe array $$$b$$$ is \nperfect\n if $$$f(b) = g(b)$$$. In other words, the ability to use operation 2 does not reduce the number of operations required to sort array $$$...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 5 \\cdot 10^4$$$). The description of the test cases follows. The first line of each test case contains two integers $$$n$$$, $$$q$$$ ($$$1 \\le n, q \\le 5 \\cdot 10^5$$$)\u00a0\u2014 the length ",
+        "tags": [
+            "data structures",
+            "greedy",
+            "two pointers"
+        ],
+        "tip": "This involves data structures, greedy, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Prefix Maximum Invariance",
+        "desc": "Given two arrays $$$x$$$ and $$$y$$$ both of size $$$m$$$, let $$$z$$$ be another array of size $$$m$$$ such that the prefix maximum at each position of $$$z$$$ is the same as the prefix maximum at each position of $$$x$$$. Formally, $$$\\operatorname{max}(x_1,x_2,\\ldots,x_i)=\\operatorname{max}(z_1,z_2,\\ldots,z_i)$$$ should hold for all $$$1 \\leq i \\leq m$$$. Define $$$f(x,y)$$$ to be the maximum number of positions where $$$z_i=y_i$$$ over all possible arrays $$$z$$$.\nYou are given two sequences of integers $$$a$$$ and $$$b$$$, both of size $$$n$$$. Please find the value of $$$\\sum_{l=1}^n\\sum_{r=l}^n f([a_l,a_{l+1},\\ldots,a_r], [b_l,b_{l+1},\\ldots,b_r])$$$....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains an integer $$$n$$$ ($$$1 \\leq n \\leq 2\\cdot 10^5$$$).The second line contains $$$n$$$ i",
+        "tags": [
+            "binary search",
+            "combinatorics",
+            "data structures",
+            "sortings"
+        ],
+        "tip": "This involves binary search, combinatorics, data structures, sortings. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Mexification",
+        "desc": "You are given an array $$$a$$$ of size $$$n$$$ and an integer $$$k$$$. You do the following procedure $$$k$$$ times: \n \n For each element $$$a_i$$$, you set $$$a_i$$$ to $$$\\operatorname{mex}$$$$$$^{\\text{\u2217}}$$$$$$(a_1,a_2,\\ldots,a_{i-1},a_{i+1},a_{i+2}, \\ldots,a_n)$$$. In other words, you set $$$a_i$$$ to the $$$\\operatorname{mex}$$$ of all other elements in the array. \nThis is done for all elements in the array at the same time.\n \nPlease find the sum of elements in the array after all $$$k$$$ operations. \n$$$^{\\text{\u2217}}$$$The minimum excluded (MEX) of a collection of integers $$$d_1, d_2, \\ldots, d_k$$$ is defined as the smallest non-negative integer $$$x$$$ which does not occur in the collection $$$d$$$....",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line contains two integers $$$n$$$ and $$$k$$$ ($$$2 \\leq n \\leq 2\\cdot 10^5, 1 \\leq k \\leq 10^9$$$)\u00a0\u2013 the number of el",
+        "tags": [
+            "brute force",
+            "implementation",
+            "math"
+        ],
+        "tip": "This involves brute force, implementation, math. Analyze the constraints carefully.",
+        "difficulty": "1500"
+    },
+    {
+        "title": "For the Champion",
+        "desc": "This is an interactive problem.\nThe RiOI team is hosting a robot championship! \nThis time, your robot is teleported into an \ninfinite\n 2D plane with the Cartesian coordinate system on it. There are $$$n$$$ anchor points on the plane, and the coordinates of the $$$i$$$-th anchor point are $$$(x_i, y_i)$$$ ($$$-10^9\\le x_i,y_i\\le 10^9$$$). These are given to your robot by the jury as soon as it is teleported into the plane. However, your robot doesn't know its initial coordinates at first.\nTo test the IQ of your robot, the RiOI team has come up with an interesting game. Your robot needs to find out the initial coordinates $$$(X, Y)$$$ ($$$-10^9\\le X, Y\\le 10^9$$$) by making the following moves.\nIn one move, assuming that its current coordinates are $$$(a,b)$$$, your robot can choose a non-ne...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 100$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$1\\le n\\le 100$$$) \u2014 the number of anchor points.Then $$$n$$",
+        "tags": [
+            "constructive algorithms",
+            "interactive",
+            "math"
+        ],
+        "tip": "This involves constructive algorithms, interactive, math. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "Chicken Jockey",
+        "desc": "Steve made the foolish decision to mine at night, and came across a monstrous creature: the \nchicken jockey\n$$$^n$$$!\nA chicken jockey$$$^n$$$ consists of $$$n$$$ mobs stacked in order on top of each other, with mob $$$1$$$ at the bottom and mob $$$n$$$ at the top. Mob $$$i$$$ initially has $$$h_i$$$ health.\nIn one attack, Steve can deal $$$1$$$ damage to any mob. If any mob reaches $$$0$$$ or less health, it dies, and all the mobs on top of it fall down and form a \nnew\n stack. The \nbottom\n mob in the new stack takes $$$1$$$ fall damage for every mob it was on top of before falling (i.e. the number of mobs below it in the previous stack, including the one that just died). This may kill it as well, in which case all mobs on top of it fall down again and the process repeats.\nFor example, con...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains a single integer $$$n$$$ ($$$2 \\le n \\le 2 \\cdot 10^5$$$)\u00a0\u2014 the number of mobs.The seco",
+        "tags": [
+            "dp",
+            "greedy"
+        ],
+        "tip": "This involves dp, greedy. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Arithmetics Competition",
+        "desc": "In the arithmetic competition, participants need to achieve the highest possible sum from the cards they have. In the team \n\"fst_ezik\"\n, Vadim has $$$n$$$ cards with numbers $$$a_i$$$, and Kostya has $$$m$$$ cards with numbers $$$b_i$$$. In each of the $$$q$$$ rounds, they want to win, but this time the rules of the competition are slightly different from the usual ones.\nIn each round, the participants are given three numbers $$$x_i$$$, $$$y_i$$$, and $$$z_i$$$. The team \n\"fst_ezik\"\n must choose exactly $$$z_i$$$ cards from all the cards they have, but Vadim can choose no more than $$$x_i$$$ cards from his set, and Kostya can choose no more than $$$y_i$$$ cards from his set. Help them find the highest possible sum for each of the $$$q$$$ rounds....",
+        "constraints": "InputEach test consists of several test cases. The first line contains a single integer $$$t$$$ $$$(1 \\le t \\le 10^4)$$$\u00a0\u2014 the number of test cases. The descriptions of the test cases follow.In the first line of each test case, three integers $$$n$$$, $$$m$$$, $$$q$$$ are given $$$(1 \\le n, m \\le 2 ",
+        "tags": [
+            "binary search",
+            "data structures",
+            "greedy",
+            "sortings",
+            "ternary search"
+        ],
+        "tip": "This involves binary search, data structures, greedy, sortings, ternary search. Analyze the constraints carefully.",
+        "difficulty": "1700"
+    },
+    {
+        "title": "From 1 to Infinity",
+        "desc": "Vadim wanted to understand the infinite sequence of digits that consists of the positive integers written consecutively from $$$1$$$ to infinity. That is, this sequence looks like $$$123456789101112131415 \\ldots$$$\nTo avoid looking into infinity, Vadim cut this sequence at the $$$k$$$-th digit and discarded everything after it. Thus, exactly $$$k$$$ digits remained in the sequence. Help him find the sum of the digits in the remaining sequence....",
+        "constraints": "InputEach test consists of several test cases. The first line contains a single integer $$$t$$$ $$$(1 \\le t \\le 2 \\cdot 10^4)$$$\u00a0\u2014 the number of test cases. The following lines describe the test cases.In a single line of each test case, there is an integer $$$k$$$\u00a0\u2014 the number of digits in the remai",
+        "tags": [
+            "binary search",
+            "dp",
+            "implementation",
+            "math"
+        ],
+        "tip": "This involves binary search, dp, implementation, math. Analyze the constraints carefully.",
+        "difficulty": "1600"
+    },
+    {
+        "title": "Unjust Binary Life",
+        "desc": "Yuri is given two binary strings $$$a$$$ and $$$b$$$, both of which are of length $$$n$$$. The two strings dynamically define an $$$n \\times n$$$ grid. Let $$$(i, j)$$$ denote the cell in the $$$i$$$-th row and $$$j$$$-th column. The initial value of cell $$$(i, j)$$$ has the value of $$$a_i \\oplus b_j$$$, where $$$\\oplus$$$ denotes the \nbitwise XOR operation\n. .\nYuri's journey always starts at cell $$$(1, 1)$$$. From a cell $$$(i, j)$$$, she can only move down to $$$(i + 1, j)$$$ or right to $$$(i, j + 1)$$$. Her journey is possible if there exists a valid path such that all cells on the path, including $$$(1, 1)$$$, have a value of 0.\nBefore her departure, she can do the following operation for any number of times:\n \n Choose one index $$$1 \\le i \\le n$$$, and flip the value of either $$$...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 10^4$$$). The description of the test cases follows. The first line of each test case contains one integer $$$n$$$ ($$$1 \\le n \\le 2 \\cdot 10^5$$$).The second line of each test case ",
+        "tags": [
+            "binary search",
+            "data structures",
+            "greedy",
+            "math",
+            "sortings",
+            "two pointers"
+        ],
+        "tip": "This involves binary search, data structures, greedy, math, sortings, two pointers. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    },
+    {
+        "title": "Interactive RBS (Easy Version)",
+        "desc": "This is an interactive problem.\nThis is the easy version of the problem. The only difference is the limit on the number of queries. You can make hacks only if all versions of the problem are solved.\nThere is a hidden bracket sequence $$$s$$$ of length $$$n$$$, where $$$s$$$ only contains $$$\\texttt{'('}$$$ and $$$\\texttt{')'}$$$. It is guaranteed that $$$s$$$ contains at least one $$$\\texttt{'('}$$$ and one $$$\\texttt{')'}$$$.\nTo find this bracket sequence, you can ask queries. Each query has the following form: you pick an integer $$$k$$$ and arbitrary indices $$$i_1, i_2, \\ldots, i_k$$$ ($$$1 \\le k \\le 1000$$$, $$$1 \\le i_1, i_2, \\ldots, i_k \\le n$$$). \nNote that the indices can be equal.\n Next, you receive an integer $$$f(s_{i_1}s_{i_2}\\ldots s_{i_k})$$$ calculated by the jury.\nFor a br...",
+        "constraints": "InputEach test contains multiple test cases. The first line contains the number of test cases $$$t$$$ ($$$1 \\le t \\le 20$$$). The description of the test cases follows.",
+        "tags": [
+            "binary search",
+            "bitmasks",
+            "constructive algorithms",
+            "interactive"
+        ],
+        "tip": "This involves binary search, bitmasks, constructive algorithms, interactive. Analyze the constraints carefully.",
+        "difficulty": "1900"
+    }
+];
+
+        let state = {
+            db: JSON.parse(localStorage.getItem('customDb')) || defaultProblems,
+            idx: 0,
+            streak: parseInt(localStorage.getItem('streak')) || 0,
+            best: parseInt(localStorage.getItem('highScore')) || 0
+        };
+
+        function init() {
+            lucide.createIcons();
+            state.db.sort(() => Math.random() - 0.5);
+            render();
+        }
+
+        function render() {
+            const p = state.db[state.idx];
+            document.getElementById('prob-title').innerText = p.title;
+            document.getElementById('prob-desc').innerHTML = p.desc;
+            document.getElementById('prob-constraints').innerHTML = p.constraints;
+            document.getElementById('prob-difficulty').innerText = `CF ${p.difficulty}`;
+            document.getElementById('streak-count').innerText = state.streak;
+            document.getElementById('high-score').innerText = state.best;
+            document.getElementById('feedback-ui').classList.add('hidden');
+            
+            // RE-RENDER MATH
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function checkAnswer(guess) {
+            const p = state.db[state.idx];
+            // Flexible matching for tags
+            const correct = p.tags.some(t => t.toLowerCase().includes(guess.toLowerCase()));
+            
+            const status = document.getElementById('feedback-status');
+            status.innerText = correct ? "CORRECT!" : "WRONG.";
+            status.className = correct ? "mb-6 text-4xl font-black text-green-500" : "mb-6 text-4xl font-black text-red-500";
+            
+            document.getElementById('correct-tags').innerHTML = p.tags.map(t => `<span class="bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full text-[10px] font-black border border-zinc-700">${t}</span>`).join('');
+            document.getElementById('solution-tip').innerText = p.tip;
+            
+            if (correct) {
+                state.streak++;
+                if (state.streak > state.best) state.best = state.streak;
+            } else {
+                state.streak = 0;
+            }
+            
+            localStorage.setItem('streak', state.streak);
+            localStorage.setItem('highScore', state.best);
+            document.getElementById('feedback-ui').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function nextProblem() {
+            state.idx = (state.idx + 1) % state.db.length;
+            render();
+        }
+
+        init();
+    </script>
+</body>
+</html>

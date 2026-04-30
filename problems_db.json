@@ -1,0 +1,569 @@
+[
+    {
+        "title": "The 67th Iteration of \"Counting is Fun\"",
+        "desc": "<div><p><span class=\"tex-font-size-small\"><span class=\"tex-font-style-it\">Macaque has taken you to his habitat, shown you his job, and even forced you to do his homework for him. While it might have not been easy for you, Macaque has grown to like you and even, possibly, harbour some gratitude towards you. However, all is not finished, for Macaque has to solve his most difficult problem yet. Solving this is a matter of life or death, and determines whether Macaque can finally reach enlightenment and retreat to solitude in an organ loft for the rest of eternity. Good luck.</span></span> </p><p>You are given two integers $n$ and $m$, and an array $b$ of length $n$ ($0 \\le b_i  \\lt  m$). It is guaranteed that every integer from $0$ to $m-1$ appears in $b$ at least once.</p><p>A group of $n$ people are standing in a line, in fixed positions numbered $1, 2, \\dots, n$. They all want to sit down, but some are too socially awkward to do so immediately.</p><p>For some arbitrary array $a$ of length $n$ ($0 \\le a_i  \\lt  n$), each person $i$ has a social awkwardness level $a_i$. Consider the seating process which evolves in <span class=\"tex-font-style-bf\">discrete units of time</span> $0, 1, 2, \\dots$ as follows:</p><ul> <li> If $a_i = 0$, person $i$ will sit down at time $0$. </li><li> Otherwise ($a_i  \\gt  0$), person $i$ will sit down at the beginning of a time unit $t$ if <span class=\"tex-font-style-bf\">both</span> of the following conditions are satisfied: <ol> <li> At least $a_i$ people have already sat down <span class=\"tex-font-style-it\">strictly before</span> time $t$. </li><li> At least one of their neighbors (person $i - 1$ or $i + 1$, if they exist) has already sat down <span class=\"tex-font-style-it\">strictly before</span> time $t$. </li></ol> </li></ul><p>At the beginning of every unit of time, each standing person checks these conditions. All people for whom the conditions are satisfied sit down <span class=\"tex-font-style-bf\">simultaneously</span>, and then the process advances to the next unit of time.</p><p>For each $i$, the value $b_i$ denotes the time unit at which person $i$ sits down. Your task is to determine <span class=\"tex-font-style-bf\">how many distinct arrays $a$</span> are consistent with the given array $b$. Since this number can be very large, output it modulo ${\\color{red}{676767677}}$.</p><p><span class=\"tex-font-style-bf\">Please note that this problem uses an unusual modulo</span>, and that $676767677$ is prime. </p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line contains an integer $t$ ($1 \\le t \\le 10^4$) — the number of test cases.</p><p>The description of each test case follows: </p><ul> <li> The first line contains two integers $n$ and $m$ ($1 \\le m \\le n \\le 2 \\cdot 10^5$) — the number of people and the total duration of the process. </li><li> The second line contains $n$ integers $b_1, b_2, \\dots, b_n$ ($0 \\le b_i  \\lt  m$), where $b_i$ is the time unit at which person $i$ sits down. </li></ul><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\cdot 10^5$. It is guaranteed that each provided array $b$ contains every integer from $0$ to $m-1$.</p></div>",
+        "tags": [
+            "implementation",
+            "math"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "The 67th Tree Problem",
+        "desc": "<div><p><span class=\"tex-font-size-small\"><span class=\"tex-font-style-it\">Now that PMOI season is over (Cloud emerged victorious), Macaque can continue on his journey towards enlightenment. The problems he is to solve are getting harder, the burden of the past lives is getting heavier, and you are losing your free will at such a rate that you struggle to remember the last time you did anything out of your own volition without being coerced by Macaque. The only upside for you is that Macaque is giving you a free tour of his current habitat up in the trees once you solve the following problem for him.</span></span> </p><p>You are given two integers $x$ and $y$.</p><p>Your task is to construct a tree with $x + y$ nodes, rooted at node $1$, such that:</p><ul> <li> Exactly $x$ nodes in the tree have <span class=\"tex-font-style-bf\">even</span> subtree$^{\\text{∗}}$ size. </li><li> Exactly $y$ nodes in the tree have <span class=\"tex-font-style-bf\">odd</span> subtree size. </li></ul> If multiple valid trees exist, you may output any of them. If there is no such tree, output <span class=\"tex-font-style-tt\">NO</span>.<div class=\"statement-footnote\"><p>$^{\\text{∗}}$The subtree of a vertex $u$ is the set of all vertices that pass through $u$ on a simple path to the root (including $u$ itself).</p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.</p><p>Each subsequent line contains two integers $x$ and $y$ ($0 \\leq x, y \\leq 2 \\cdot 10^5$, $1 \\leq x + y \\leq 2 \\cdot 10^5$). </p><p>It is guaranteed that the sum of $x+y$ over all test cases does not exceed $2\\cdot 10^5$.</p></div>",
+        "tags": [
+            "constructive algorithms",
+            "implementation",
+            "trees"
+        ],
+        "difficulty": "1500"
+    },
+    {
+        "title": "Flip the Bit (Hard Version)",
+        "desc": "<div><p> </p><p><span class=\"tex-font-style-bf\">This is the hard version of the problem. The difference between the versions is that in this version, there can be multiple special indices ($1 \\le k \\le n$). You can hack only if you solved all versions of this problem.</span> </p><p>You are given a binary array $a$ of length $n$ and $k$ <span class=\"tex-font-style-bf\">special indices</span> $p_1, p_2, \\ldots, p_k$ ($1 \\le p_i \\le n$). It is given that the values $a_i$ of all elements at special indices are the same (i. e., $a_{p_1} = a_{p_2} = \\ldots = a_{p_k}$).</p><p>In one operation, you can choose a range $[l, r]$ ($1 \\le l \\le r \\le n$) such that the range contains <span class=\"tex-font-style-bf\">at least</span> one special index ($l \\le p_i \\le r$) and flip all bits $a_j$ for $l \\le j \\le r$. Flipping a bit changes $0$ to $1$ and $1$ to $0$.</p><p>Let $x$ denote the value at special indices <span class=\"tex-font-style-bf\">before any operations are applied</span>. Find the minimum number of operations required to make all elements of the array <span class=\"tex-font-style-bf\">equal to</span> $x$.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains two integers $n$ and $k$ ($1 \\le k \\le n \\le 2 \\cdot 10^5$) — the length of the array and the number of special indices.</p><p>The second line contains $n$ integers $a_1, a_2, \\ldots, a_n$ ($0 \\le a_i \\le 1$) — the elements of the array.</p><p>The third line contains $k$ integers $p_1, p_2, \\ldots, p_k$ ($1 \\le p_1  \\lt  p_2  \\lt  \\ldots  \\lt  p_k \\le n$) — the special indices. It is guaranteed that $a_{p_1} = a_{p_2} = \\ldots = a_{p_k}$.</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\cdot 10^5$. </p></div>",
+        "tags": [
+            "greedy",
+            "implementation",
+            "math"
+        ],
+        "difficulty": "1900"
+    },
+    {
+        "title": "Interval Mod",
+        "desc": "<div><p> </p><p>You are given an array $a$ consisting of $n$ integers, as well as a parameter $k$ and an integer set $M=\\{p, q\\}$.</p><p>You can perform the following operation on $a$ an arbitrary number of times (possibly zero):</p><ul> <li> First, choose an interval $[l,r]$ ($1 \\le l \\le r \\le n$) of length <span class=\"tex-font-style-bf\">at least</span> $k$ (i.e., $r-l+1\\ge k$) and an integer $m \\in M$; </li><li> Then, set $a_i \\gets a_i \\bmod m$ for each $l \\le i \\le r$. </li></ul><p>You have to find the minimum possible value of $\\sum \\limits_{i=1}^n a_i$ after all operations.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains four integers $n$, $k$, $p$, and $q$ ($1\\le k\\le n\\le 10^5$, $1\\le p \\lt q\\le 10^9$) — the length of $a$, the parameter, and the elements of $M$.</p><p>The second line contains $n$ integers $a_1, a_2, \\ldots, a_n$ ($1\\le a_i\\le 10^9$) — the elements of $a$.</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $10^5$. </p></div>",
+        "tags": [
+            "constructive algorithms",
+            "dp",
+            "greedy",
+            "math"
+        ],
+        "difficulty": "1700"
+    },
+    {
+        "title": "AND-array",
+        "desc": "<div><p> </p><p>For a sequence $a$ of length $n$, we define its <span class=\"tex-font-style-it\">AND-array</span> $f(a)$ as follows:</p><p>$$f(a)_k = \\sum\\limits_{1 \\le i_1  \\lt  i_2  \\lt  \\ldots  \\lt  i_k \\le n} a_{i_1} \\&amp; a_{i_2} \\&amp; \\ldots \\&amp; a_{i_k}$$</p><p>for all $1\\le k\\le n$, where $\\&amp;$ denotes the <a href=\"https://en.wikipedia.org/wiki/Bitwise_operation#AND\">bitwise AND operation</a>.</p><p>In other words, $f(a)_k$ is a sum of bitwise AND over all subsequences$^{\\text{∗}}$ of $a$ with length $k$.</p><p>The sequence $a$ is unknown to you. However, you are provided with a sequence $b$ of length $n$ such that $b_i \\equiv f(a)_i \\pmod{10^9 + 7}$ for all $1 \\le i \\le n$. Your task is to reconstruct the sequence $a$ based on the given sequence $b$.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$A sequence $c$ is a subsequence of a sequence $d$ if $c$ can be obtained from $d$ by the deletion of several (possibly, zero or all) element from arbitrary positions. Two subsequences are considered different if the sets of <span class=\"tex-font-style-bf\">positions</span> of the deleted elements are different. </p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains a single integer $n$ ($1 \\le n \\le 10^5$) — the length of sequences $a$ and $b$.</p><p>The second line of each test case contains $n$ integers $b_1, b_2, \\ldots, b_n$ ($0 \\le b_i  \\lt  10^9 + 7$) — the sequence $b$.</p><p>It is guaranteed that there exists a sequence $a$ of length $n$ with $0 \\le a_i  \\lt  2^{29}$, such that $b_i \\equiv f(a)_i \\pmod{10^9 + 7}$ for all $1 \\le i \\le n$.</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $10^5$. </p></div>",
+        "tags": [
+            "bitmasks",
+            "combinatorics",
+            "math"
+        ],
+        "difficulty": "1900"
+    },
+    {
+        "title": "Equal Multisets (Hard Version)",
+        "desc": "<div><p> </p><p><span class=\"tex-font-style-bf\">This is the hard version of the problem. The difference between the versions is that in this version, the array $a$ is arbitrary. You can hack only if you solved all versions of this problem.</span> </p><p>Given an array $a$ of size $n$, and a parameter $k$, an array $b$ is called <span class=\"tex-font-style-it\">cool</span> if the following conditions hold:</p><ul> <li> For each $i$ from $k$ to $n$, the array $[a_{i-k+1},a_{i-k+2},\\ldots,a_i]$ is a rearrangement of $[b_{i-k+1},b_{i-k+2},\\ldots,b_i]$. </li></ul><p>You are given two arrays $a$ and $b$ of size $n$, and an integer $k$. The array $a$ only contains integers from $1$ to $n$. The array $b$ only contains integers from $1$ to $n$, and $-1$.</p><p>Determine if it is possible to replace all $-1$ in $b$ with an integer from $1$ to $n$, such that $b$ is <span class=\"tex-font-style-it\">cool</span> with respect to $k$.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains two integers $n$ and $k$ ($1 \\leq k \\leq n \\leq 2\\cdot 10^5$).</p><p>The second line of each test case contains $n$ integers $a_1,a_2,\\ldots,a_n$ ($1 \\leq a_i \\leq n$).</p><p>The third line of each test case contains $n$ integers $b_1,b_2,\\ldots,b_n$ ($1 \\leq b_i \\leq n$ or $b_i=-1$).</p><p>It is guaranteed that the sum of $n$ across all test cases does not exceed $2\\cdot 10^5$.</p></div>",
+        "tags": [
+            "constructive algorithms",
+            "dsu",
+            "greedy"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Ghostfires",
+        "desc": "<div><p> </p><p>OtterZ decided to make a weapon using ghostfires. He collected several ghostfires in colors red, green, and blue. He will put some of the ghostfires in a row to build the weapon. To make the weapon more powerful, OtterZ will use as many ghostfires as possible, but the weapon will be out of control if there are two ghostfires of the same color adjacent or separated by exactly two ghostfires in the row.</p><p>Formally, OtterZ collected $r$ red ghostfires, $g$ green ghostfires, and $b$ blue ghostfires. He wants to construct a string $s$ consisting of the characters '<span class=\"tex-font-style-tt\">R</span>', '<span class=\"tex-font-style-tt\">G</span>', and '<span class=\"tex-font-style-tt\">B</span>' that satisfies the following conditions:</p><ul> <li> The number of occurrences of '<span class=\"tex-font-style-tt\">R</span>', '<span class=\"tex-font-style-tt\">G</span>', and '<span class=\"tex-font-style-tt\">B</span>' in $s$ does not exceed $r$, $g$, and $b$, respectively.</li><li> For all $1 \\le i \\le |s|-1$, $s_i \\ne s_{i+1}$.</li><li> For all $1 \\le i \\le |s|-3$, $s_i \\ne s_{i+3}$.</li><li> The length of $s$ is the maximum possible. </li></ul><p>Help OtterZ to construct the row. Although there may be several possible rows, OtterZ just requires one of them.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The only line of each test case contains three integers $r$, $g$, and $b$ ($0\\le r,g,b \\le 10 ^ 6$, $r+g+b \\gt 0$), representing the number of red, green, and blue ghostfires, respectively.</p><p>It is guaranteed that the sum of $r + g + b$ over all test cases does not exceed $10 ^ 6$. </p></div>",
+        "tags": [
+            "constructive algorithms",
+            "greedy"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Tree Orientation (Easy Version)",
+        "desc": "<div><p> </p><p><span class=\"tex-font-style-bf\">This is the easy version of the problem. The difference between the versions is that in this version, the constraint on $n$ is lower. You can hack only if you solved all versions of this problem.</span></p><p>You once had an undirected tree with $n$ nodes. To make the tree look more interesting, you decided to assign an arbitary direction to each of the $n-1$ edges.</p><p>As time goes by, you forgot the structure of your tree. However, you found a note which recorded <span class=\"tex-font-style-bf\">after</span> the direction of the edges have been assigned, whether $u$ can reach $v$$^{\\text{∗}}$ for all ordered pairs of $(u,v)$ which satisfies $1\\le u,v\\le n$. </p><p>You want to find out the structure of the tree and the direction of the edges from the information given by the note. Determine if there is possible solution and construct one. If there are multiple solutions, you only need to find one of them.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$For a directed graph, we say that $x$ can reach $y$ if and only if there exists a sequence of nodes $u_1,u_2,\\ldots,u_k$ such that $u_1=x,u_k=y$ and for all $i$ from $2$ to $k$, the directed edge $u_{i-1}\\rightarrow u_i$ exists. In particular, a node can always reach itself.</p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test cases contain an integer $n$ ($2\\le n\\le 500$) denoting the number of nodes your tree have.</p><p>The following $n$ lines contain a string $s_i$. $s_i$ is of length $n$ and consists only of $0$ and $1$. The $j$-th character of $s_i$ is $1$ if and only if $i$ can reach $j$ after the edges are directed. </p><p>It is guaranteed that the sum of $n^3$ over all test cases does not exceed $500^3$.</p></div>",
+        "tags": [
+            "constructive algorithms",
+            "dfs and similar",
+            "dsu",
+            "graphs",
+            "greedy",
+            "matrices",
+            "trees"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Where's My Water?",
+        "desc": "<div><p> </p><center><table class=\"tex-tabular\"><tbody><tr><td class=\"tex-tabular-text-align-center tex-tabular-border-top tex-tabular-border-bottom\"><span class=\"tex-font-size-small\"><span class=\"tex-font-style-it\"> <a href=\"https://www.youtube.com/watch?v=3yV8PPnShSw\">Level 3 — David Luis Ortega, Where's My Water? </a></span></span></td></tr></tbody></table></center><p>Let $n, h$ be positive integers. Swampy the Alligator needs water for his bathtub, and you are tasked with getting it to him. Above his house, there is an $h \\times n$ grid of dirt and water tiles with $n$ columns numbered $1, \\ldots, n$. In column $i$, the bottom $a_i$ tiles are dirt, and the rest on top are water tiles.</p><p>To get water to Swampy, you can place a drain on any tile that isn't a dirt tile. Placing a drain takes away all water tiles that can access the drain by moving only down, left, or right on the grid without crossing any dirt tiles.</p><p>For example, placing the drain on the $\\times$ in the grid below will drain both the top left and top right water tiles and result in $10$ tiles being drained:</p><center> <table class=\"tex-tabular\"><tbody><tr><td class=\"tex-tabular-text-align-center\"><img class=\"tex-graphics\" src=\"https://espresso.codeforces.com/ea9929944f1903c42b351efdc6c85f3b9ca77968.png\" style=\"max-width: 100.0%;max-height: 100.0%;\"/></td></tr></tbody></table> </center><p>What is the maximum amount of water you can get to Swampy after placing <span class=\"tex-font-style-bf\">at most two</span> drains? Note that water tiles that could have been taken by either drain are only counted once.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^3$). The description of the test cases follows. </p><p>The first line contains two integers $n$ and $h$ ($1 \\leq n \\leq 2000, 1 \\leq h \\leq 10^9$) — the number of columns and height of the grid.</p><p>The next line contains $n$ integers $a_i$ ($1 \\leq a_i \\leq h$) — the elevation of the dirt in column $i$.</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $2000$. </p></div>",
+        "tags": [
+            "data structures",
+            "divide and conquer",
+            "dp",
+            "math"
+        ],
+        "difficulty": "1600"
+    },
+    {
+        "title": "One Night At Freddy's",
+        "desc": "<div><p> </p><center><table class=\"tex-tabular\"><tbody><tr><td class=\"tex-tabular-text-align-center tex-tabular-border-top tex-tabular-border-bottom\"><span class=\"tex-font-size-small\"><span class=\"tex-font-style-it\"> <a href=\"https://www.youtube.com/watch?v=l18A5BOTlzE&amp;t=6s\">Five Nights at Freddy's 1 Song — The Living Tombstone </a></span></span></td></tr></tbody></table></center><p>Let $n, m, \\ell$ be positive integers. You have made the unfortunate decision to work as a night guard at Freddy Fazbear's Pizzeria, where there are $m$ animatronics numbered $1, \\ldots, m$ waiting to jumpscare you.</p><p>The night consists of $\\ell$ seconds, numbered $1, \\ldots, \\ell$. The $j$-th of the $m$ animatronics has a <span class=\"tex-font-style-it\">danger level</span> $d_j$, and initially $d_1 = \\ldots = d_m = 0$. Every second, the danger level of exactly one animatronic will increase by $1$, and throughout the night, you are able to observe all values of $d_j$ at the current time. For example, if $m = 2$, one possible list of danger levels after $5$ seconds is $[d_1, d_2] = [2, 3]$.</p><p>You are not defenseless, however. At each of the $n$ fixed times $a_i$ ($1 \\leq a_1  \\lt  \\ldots  \\lt  a_n \\leq \\ell$), you can shine your flashlight on exactly one animatronic $j_i$ of your choice. This occurs immediately after the $a_i$-th second and sets its danger level back to zero, i.e. $d_{j_i} := 0$. Note that this choice is made independently for each flashlight use $a_i$. Continuing the example from before, if $a_1 = 5$ and you choose to flash the second animatronic at that time, the danger levels after $5$ seconds will be $[d_1, d_2] = [2, 0]$.</p><p>Let the <span class=\"tex-font-style-it\">overall danger</span> be the maximum danger across all animatronics, i.e. $\\max_{1 \\leq j \\leq m} d_j$. You will lose if the overall danger at the end of the night (after $\\ell$ seconds) is greater than $x$. Find the minimum value of $x$ such that regardless of the actions of the animatronics, you can guarantee that <span class=\"tex-font-style-it\">overall danger</span> will be less than or equal $x$.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains three integers $n$, $m$, and $\\ell$ ($1 \\leq n, m, \\ell \\leq 2 \\cdot 10^5, n \\leq \\ell, 1 \\leq m \\cdot \\ell \\leq 2 \\cdot 10^5$) — the number of flashlight actions, animatronics, and the length of the night, respectively.</p><p>The next line contains $n$ integers $a_i$ ($1 \\leq a_1  \\lt  \\ldots  \\lt  a_n \\leq \\ell$) — the times at which you get to shine your flashlight.</p><p>It is guaranteed that the sum of $m \\cdot \\ell$ over all test cases does not exceed $2 \\cdot 10^5$. </p></div>",
+        "tags": [
+            "games",
+            "greedy",
+            "sortings"
+        ],
+        "difficulty": "1600"
+    },
+    {
+        "title": "Worldwide Playlist",
+        "desc": "<div><p>You are planning a trip around the world. For this trip, you have installed a music app containing $n$ songs, numbered from $1$ to $n$.</p><p>Initially, the app generates a playlist for these $n$ songs in the form of a permutation of $1, 2, \\ldots, n$, denoted by $a_1, a_2, \\ldots, a_n$. It plays the $n$ songs in the order $a_1, a_2, \\ldots, a_n$: song $a_1$ plays first, song $a_2$ plays second, and so on. The playlist is <span class=\"tex-font-style-underline\">infinite</span>: each time after song $a_n$ plays, it starts all over from song $a_1$.</p><p>The next song starts playing automatically when the current song finishes. Before a song finishes, you may instead press a <span class=\"tex-font-style-underline\">skip</span> button to immediately jump to the next song in the playlist.</p><p>You have a desired permutation of the $n$ songs, denoted by $b_1, b_2, \\ldots, b_n$. This means that you want to listen to $n$ songs <span class=\"tex-font-style-underline\">in full</span> in the order of $b_1, b_2, \\ldots, b_n$ by strategically pressing the skip button zero or more times. In other words, you want the first song you listen to in full (not skipped) to be song $b_1$, the second to be song $b_2$, and so on, until the $n$-th is song $b_n$. After listening to these $n$ songs in full, you stop listening.</p><p>You use this playlist for $d$ days. Between each pair of consecutive days, you update the permutations using three integers $c$, $x$, and $y$ as follows: </p><ul> <li> If $c = 1$, then you swap $a_x$ and $a_y$. </li><li> If $c = 2$, then you swap $b_x$ and $b_y$. </li></ul><p>Note that the effect of each update persists to subsequent days.</p><p>For each day, assuming you start listening from song $a_1$, determine the minimum number of times you need to press the skip button so that the songs you listen to in full are $b_1, b_2, \\ldots, b_n$ in this order.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line of input contains two integers $n$ and $d$ ($2 \\le n \\le 200\\,000$; $2 \\le d \\le 200\\,000$).</p><p>The second line contains $n$ integers representing the initial values of $a_1, a_2, \\ldots, a_n$ ($1 \\le a_i \\le n$; $a_i \\neq a_j$ for all $i \\neq j$).</p><p>The third line contains $n$ integers representing the initial values of $b_1, b_2, \\ldots, b_n$ ($1 \\le b_i \\le n$; $b_i \\neq b_j$ for all $i \\neq j$).</p><p>The $k$-th of the next $d-1$ lines contains three integers $c$, $x$, and $y$ ($c \\in \\{1, 2\\}$; $1 \\le x  \\lt  y \\le n$), representing the update between the $k$-th and $(k+1)$-th days.</p></div>",
+        "tags": [
+            "math"
+        ],
+        "difficulty": "1700"
+    },
+    {
+        "title": "Reflect Sort",
+        "desc": "<div><p>You have a sequence of $n$ integers $(a_1, a_2, \\ldots, a_n)$, the initial values of which are given to you. You may apply the following operation to the sequence any number of times (possibly zero): </p><ol> <li> Choose an index $i$ ($1 \\le i \\le n$). </li><li> Choose a set $S$ to be either the prefix $\\{1,2,\\ldots,i-1\\}$ or the suffix $\\{i+1,i+2,\\ldots,n\\}$. </li><li> For every $j \\in S$, replace $a_j$ with $2a_i - a_j$. </li></ol><p>Your goal is to make the sequence <span class=\"tex-font-style-underline\">non-decreasing</span> and all elements <span class=\"tex-font-style-underline\">positive</span>, while minimizing $a_n$, using the operation above any number of times. That is, $1 \\le a_1 \\le a_2 \\le \\ldots \\le a_n$ must hold in the resulting sequence. What is the minimum possible value of $a_n$ in the resulting sequence?</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line of input contains a single integer $n$ ($2 \\le n \\le 100\\,000$).</p><p>The second line contains $n$ integers representing the initial values of $a_1, a_2, \\ldots, a_n$ ($1 \\le a_i \\le 10^9$).</p></div>",
+        "tags": [
+            "number theory"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Simons and Beating Peaks",
+        "desc": "<div><p> </p><div class=\"epigraph\"><div class=\"epigraph-text\"><span class=\"tex-font-style-it\">My loveliest wishes dissolved into the air; At eighteen, I poured my dreams into the mic to share.</span></div><div class=\"epigraph-source\">— SHUN, <span class=\"tex-font-style-it\"><a href=\"https://open.spotify.com/track/3bhQrFuaaPk8pMMb7TcU2d\">720</a></span></div></div><p>We call an array $b$ of length $m$ <span class=\"tex-font-style-it\">cool</span> if and only if:</p><ul> <li> There exists <span class=\"tex-font-style-bf\">no</span> index $i$ ($1 \\lt i \\lt m$) such that $b_i=\\max(\\{b_{i-1}, b_i, b_{i+1}\\})$. </li></ul><p>Simons has an array $a$ of size $n$. Initially, the array is a permutation$^{\\text{∗}}$.</p><p>He must perform the following operation until the array is <span class=\"tex-font-style-it\">cool</span>:</p><ul> <li> Choose an index $i$ ($1 \\lt i \\lt n$) such that $a_i=\\max(\\{a_{i-1}, a_i, a_{i+1}\\})$. </li><li> Then, he can remove either $a_{i-1}$ <span class=\"tex-font-style-bf\">or</span> $a_{i+1}$ from the array. After removal, a gap appears in the array, and the left and right sides of the gap will be rejoined. </li></ul><p>Find the minimum number of operations for Simons to perform.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$A permutation of length $n$ is an array consisting of $n$ distinct integers from $1$ to $n$ in arbitrary order. For example, $[2,3,1,5,4]$ is a permutation, but $[1,2,2]$ is not a permutation ($2$ appears twice in the array), and $[1,3,4]$ is also not a permutation ($n=3$ but there is $4$ in the array). </p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 5\\cdot 10^4$). The description of the test cases follows. </p><p>The first line contains an integer $n$ ($3\\le n\\le 5\\cdot 10^5$) — the size of $a$.</p><p>The second line contains $n$ integers $a_1,a_2,\\ldots,a_n$ ($1\\le a_i\\le n$, all $a_i$-s are distinct) — the array Simons has initially.</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $5\\cdot 10^5$. </p></div>",
+        "tags": [
+            "data structures",
+            "divide and conquer",
+            "dp",
+            "greedy",
+            "implementation",
+            "trees"
+        ],
+        "difficulty": "1700"
+    },
+    {
+        "title": "Simons and Posting Blogs",
+        "desc": "<div><p> </p><div class=\"epigraph\"><div class=\"epigraph-text\"><span class=\"tex-font-style-it\">This life is like a TV show; we're swept along as the plotlines go.</span></div><div class=\"epigraph-source\">— SHUN, <span class=\"tex-font-style-it\"><a href=\"https://open.spotify.com/track/4lfS48CaivAm4QaimqbAPv\">TRAP</a></span></div></div><p>There are $n$ blogs. The $i$-th blog mentioned $l_i$ users in order as an array $a_i=[a_{i,1},a_{i,2},\\ldots,a_{i,l_i}]$.</p><p>You are going to post all $n$ blogs. Let us maintain a sequence $Q$ that describes the list of users you have recently mentioned. You need to perform the following operation <span class=\"tex-font-style-bf\">exactly</span> $n$ times:</p><ul> <li> Choose an <span class=\"tex-font-style-bf\">unposted</span> blog $i$ ($1\\le i\\le n$), then post it. This will cause the following operations for each $1\\le j\\le l_i$ in order: <ul> <li> If $a_{i,j}$ already exists in $Q$, then move $a_{i,j}$ to the beginning of $Q$. </li><li> Otherwise, insert $a_{i,j}$ at the beginning of $Q$. </li></ul> </li></ul><p>Find the lexicographically smallest$^{\\text{∗}}$ $Q$ after all $n$ operations.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$An array $x$ is lexicographically smaller than an array $y$ if and only if one of the following holds: </p><ul> <li> $x$ is a prefix of $y$, but $x \\ne y$; or </li><li> in the first position where $x$ and $y$ differ, the array $x$ has a smaller element than the corresponding element in $y$. </li></ul> </div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 1000$). The description of the test cases follows. </p><p>The first line contains a single integer $n$ ($1\\le n\\le 3000$) — the number of blogs.</p><p>Then $n$ lines follow, the $i$-th line starting with an integer $l_i$ ($1\\le l_i\\le 3000$), describing the number of users mentioned in the $i$-th blog, which is followed by $l_i$ integers $a_{i,1},a_{i,2},\\ldots,a_{i,l_i}$ ($1\\le a_{i,j}\\le 10^6$) — the list of users mentioned in the $i$-th blog.</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $3000$. </p><p>Denote $\\sum\\limits_{i=1}^n l_i$ as $L$. It is guaranteed that the sum of $L$ over all test cases does not exceed $3000$. </p></div>",
+        "tags": [
+            "greedy",
+            "sortings"
+        ],
+        "difficulty": "1500"
+    },
+    {
+        "title": "Sum of Digits (and Again)",
+        "desc": "<div><p>For a positive (strictly greater than $0$) integer $x$, the string $S(x)$ is formed through the following process:</p><ol> <li> initially, this string is empty; </li><li> then, the decimal representation of the number $x$ without leading zeros is appended to it on the right; </li><li> after that, if $x \\le 9$, the process ends. Otherwise, $x$ is replaced by the sum of the digits of $x$, and the process returns to step $2$; </li></ol><p>For example:</p><ul> <li> $S(75)$ is <span class=\"tex-font-style-tt\">75123</span>; </li><li> $S(30)$ is <span class=\"tex-font-style-tt\">303</span>; </li><li> $S(9)$ is <span class=\"tex-font-style-tt\">9</span>. </li></ul><p>You are given a string $s$ consisting of digits. Your task is to rearrange the characters in this string so that it forms the string $S(x)$ for some number $x$. Removing characters and/or adding new characters is not allowed. If the given string $s$ is already the string $S(x)$ for some number $x$, you may leave it unchanged.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line contains one integer $t$ ($1 \\le t \\le 10^4$) — the number of test cases.</p><p>Each test case consists of one string containing $s$ ($1 \\le |s| \\le 10^5$) — a sequence of digits.</p><p>Additional constraints on the input:</p><ul> <li> the sum of lengths of $s$ over all test cases does not exceed $10^5$; </li><li> it is possible to rearrange the digits in $s$ to obtain $S(x)$ for some positive integer $x$. </li></ul></div>",
+        "tags": [
+            "brute force",
+            "constructive algorithms",
+            "math"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Divisibility Game",
+        "desc": "<div><p>Alice and Bob are playing a game. They have an array $a$ of $n$ elements and an array $b$ of $m$ elements.</p><p>The players take turns. Alice goes first. On their turn, each player chooses a number $x$ from array $a$ and a number $y$ from array $b$. Alice has her own rule for choosing $x$ and $y$, and Bob has his:</p><ul> <li> Alice must choose $x$ and $y$ such that $y$ is divisible by $x$. </li><li> Bob must choose $x$ and $y$ such that $y$ <span class=\"tex-font-style-bf\">is not</span> divisible by $x$. </li></ul><p>After choosing $x$ and $y$, $y$ is removed from the array $b$ (but $x$ remains in $a$). When $y$ is removed from $b$, if there are multiple occurrences of $y$, only one is removed. The player who cannot make a move loses. </p><p>Who will win if both players play optimally?</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains two integers $n$ and $m$ ($1 \\le n, m \\le 10^{6}$).</p><p>The second line of each test case contains $n$ integers $a_{i}$ ($1 \\le a_{i} \\le n + m$) — the elements of the array $a$.</p><p>The last line of each test case contains $m$ integers $b_{i}$ ($1 \\le b_{i} \\le n + m$) — the elements of the array $b$.</p><p>Additional constraints on the input:</p><ul> <li> the sum of $n$ over all test cases does not exceed $10^6$; </li><li> the sum of $m$ over all test cases does not exceed $10^6$. </li></ul></div>",
+        "tags": [
+            "brute force",
+            "games",
+            "greedy",
+            "number theory"
+        ],
+        "difficulty": "1700"
+    },
+    {
+        "title": "Test Generator",
+        "desc": "<div><p>You are developing a test generator. It takes two integers $s$ and $m$ as input. You need to construct an array of non-negative integers $a = [a_{1}, a_{2}, \\dots, a_{n}]$ such that:</p><ol> <li> $\\displaystyle\\sum_{i=1}^{n} a_i = s$; </li><li> for each $i$, the condition $a_i \\,\\&amp;\\, m = a_i$ holds, where $\\&amp;$ denotes the bitwise AND operator. </li></ol><p>In other words, in each number $a_i$, the bits that are set to one can only be in the positions where the bits in the number $m$ are also set to one.</p><p>Determine whether there exists at least one such array. If it exists, find the minimum possible length $n$.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>Each test case consists of a single line containing two integers $s$ and $m$ ($1 \\le s, m \\le 10^{18}$) — parameters of the generator.</p></div>",
+        "tags": [
+            "binary search",
+            "bitmasks",
+            "greedy",
+            "math"
+        ],
+        "difficulty": "1500"
+    },
+    {
+        "title": "Recollect Numbers",
+        "desc": "<div><p>There are $2n$ cards with numbers $1,1,2,2,\\ldots,n,n$ written on them. In other words, for all $j=1,2,\\ldots,n$, there are <span class=\"tex-font-style-bf\">exactly</span> $2$ cards with the number $j$. Each card only has one number written on its front.</p><p>You will play a card flipping game. Initially, all $2n$ cards are placed on their back (the side without numbers). In each turn, you flip <span class=\"tex-font-style-bf\">exactly two</span> cards. If the two cards have the same number, you <span class=\"tex-font-style-bf\">discard</span> the two cards. Otherwise, you flip them back to their original position. You win when all $2n$ cards are discarded. Note that you do <span class=\"tex-font-style-bf\">not</span> have to flip the two cards simultaneously, so you can decide on your choice of the second card after seeing the number on the first one.</p><p>Consider the following \"greedy\" algorithm to play the game. Initially, the $2n$ cards are placed in a row arbitrarily. Then your strategy on each turn is as follows:</p><ul> <li> If there are two cards that <span class=\"tex-font-style-bf\">you have flipped previously</span> and <span class=\"tex-font-style-bf\">have the same number</span>, flip those two cards. </li><li> Otherwise, flip the <span class=\"tex-font-style-bf\">first card</span>$^\\text{*}$ that you have never flipped so far as the first one. Let's say this card has the number $x$. <ul> <li> Afterwards, if there is another card that you have flipped previously and <span class=\"tex-font-style-bf\">has the number $x$</span>, flip that card. </li><li> Otherwise, flip the <span class=\"tex-font-style-bf\">first card</span>$^{\\text{∗}}$ that you have never flipped so far (<span class=\"tex-font-style-bf\">including in this turn</span>) as the second one. </li></ul> </li></ul><p>It can be shown that the algorithm's strategy is uniquely determined on every turn.</p><p>You must solve the following problem regarding the algorithm stated above.</p><ul> <li> Given $n$ and $k$, please find an orientation of the $2n$ cards for which the algorithm above takes <span class=\"tex-font-style-bf\">exactly</span> $k$ turns to win the game. </li></ul><p>Additionally, if such an orientation does not exist, please report so.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$Here, \"the first card\" of some condition refers to the earliest card in the row satisfying that condition.</p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^3$). The description of the test cases follows. </p><p>The only line of each test case contains two integers $n$ and $k$ ($1 \\le n \\le 300\\,000$, $1 \\le k \\le 1\\,000\\,000$).</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $300\\,000$.</p></div>",
+        "tags": [
+            "constructive algorithms"
+        ],
+        "difficulty": "1700"
+    },
+    {
+        "title": "Lost Civilization (Hard Version)",
+        "desc": "<div><p> </p><p><span class=\"tex-font-style-bf\">This is the hard version of the problem. The difference between the versions is that in this version, you must compute the sum of values over all subsegments. You can hack only if you solved all versions of this problem.</span> </p><p>Let's define an algorithm to generate a sequence of $m+k$ integers as follows:</p><ol> <li> First, receive a sequence $x$ of $m$ integers as input. If $k=0$, terminate immediately and return the sequence $x$. </li><li> Then, select any index $1 \\le i \\le |x|$ and insert $(x_i+1)$ <span class=\"tex-font-style-bf\">immediately after</span> the element $x_i$. </li><li> If $x$ contains exactly $m+k$ integers, terminate and return the sequence $x$. Otherwise, return to the second step. </li></ol><p>Alice knows that this algorithm was used by an ancient civilization in order to hide their secrets safely. Alice wants to learn the knowledge that they wanted to hide, but it is not an easy job to infer the input from the output of the algorithm.</p><p>For a sequence $b$ of $n$ integers, let us define $f(b)$ as the length of the <span class=\"tex-font-style-bf\">shortest</span> sequence that could be given as an input for the algorithm to generate $b$.</p><p>Given a sequence $a$ of $n$ integers, please compute the value of the following sum</p><p>$$\\sum_{l=1}^n {\\sum_{r=l}^n {f([a_l,a_{l+1},\\ldots,a_r])}}$$</p><p>In other words, you must find the sum of $f(c)$ over all <span class=\"tex-font-style-bf\">subsegments</span>$^{\\text{∗}}$ $c$ of $a$.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$A sequence $a$ is a subsegment of a sequence $b$ if $a$ can be obtained from $b$ by the deletion of several (possibly, zero or all) elements from the beginning and several (possibly, zero or all) elements from the end. Two subsegments are considered different if the sets of <span class=\"tex-font-style-bf\">positions</span> of the deleted elements are different. </p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains a single integer $n$ ($1 \\le n \\le 300\\,000$).</p><p>The second line of each test case contains $n$ integers $a_1,a_2,\\ldots,a_n$ ($1 \\le a_i \\le 10^9$).</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $300\\,000$.</p></div>",
+        "tags": [
+            "data structures",
+            "dp"
+        ],
+        "difficulty": "1700"
+    },
+    {
+        "title": "Mooclear Reactor 2",
+        "desc": "<div><p>Bessie needs to produce energy as possible in her mooclear reactor. She has $n$ different particles.</p><p>Each particle is defined by two integers $x$ and $y$. The particle generates $x$ units of energy but has a reactivity $y$, meaning that it can only exist together with at most $y$ other particles in the reactor. Formally, if this particle is chosen to generate energy, then at most $y$ particles (other than itself) can also be chosen to generate energy.</p><p>Bessie must choose a subset of particles that satisfy this constraint to generate energy. The amount of energy that she generates is equal to the sum of the energies of the particles in the subset.</p><p>There is a shop with $m$ particles. Bessie can buy <span class=\"tex-font-style-bf\">exactly one</span> particle from the shop. <span class=\"tex-font-style-bf\">For each particle in the shop</span>, determine the maximum total energy that Bessie would be able to produce if she were to buy only that particle from the shop. Bessie is not required to use the particle that is purchased from the shop.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line contains a single integer $t$ ($1 \\leq t \\leq 10^4$) — the number of test cases.</p><p>The first line of each test case contains two integers $n$ and $m$ ($1 \\leq n, m \\leq 2 \\cdot 10^5$) — the number of particles that Bessie has and the number of particles in the shop, respectively.</p><p>The $i$-th of the next $n$ lines contains two integers $x$ and $y$ ($1 \\leq x \\leq 10^9$, $0 \\leq y \\leq n$) — the energy and reactivity of Bessie's $i$-th particle.</p><p>The $j$-th of the next $m$ lines contains two integers $x$ and $y$ ($1 \\leq x \\leq 10^9$, $0 \\leq y \\leq n$) — the energy and reactivity of the shop's $j$-th particle.</p><p>It is guaranteed that the sum of $n$ over all test cases and the sum of $m$ over all test cases do not exceed $2 \\cdot 10^5$.</p></div>",
+        "tags": [
+            "brute force",
+            "data structures",
+            "greedy",
+            "implementation",
+            "sortings"
+        ],
+        "difficulty": "1900"
+    },
+    {
+        "title": "Divisive Battle",
+        "desc": "<div><p>Alice and Bob are playing game on array $a$ initially containing $n$ positive integers, with Alice going first.</p><p>On each player's turn, if $a$ is non-decreasing$^{\\text{∗}}$, the game immediately ends. Otherwise, the player can choose an element $x$ from the array and positive integers $1  \\lt  y,z  \\lt  x$ such that $x=yz$ and replace $x$ in the array with two elements $y$ and $z$ (in any order at the original location of $x$). If no such move is possible, the game ends.</p><p>Once the game ends, if $a$ is non-decreasing, then Bob wins. Otherwise, Alice wins. Determine who will win the game if both players play optimally.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$$a$ is non-decreasing if $a_i\\leq a_{i+1}$ for all $1\\leq i\\leq m-1$, where $m$ is the length of $a$.</p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line contains an integer $t$ ($1 \\leq t \\leq 10^4$), the number of test cases.</p><p>The first line of each test case contains an integer $n$ ($1 \\leq n \\leq 10^5$).</p><p>The second line of each test case contains $n$ integers $a_1, a_2, \\dots, a_n$ ($1 \\leq a_i \\leq 10^6$).</p><p>The sum of $n$ over all test cases does not exceed $10^5$.</p></div>",
+        "tags": [
+            "games",
+            "greedy",
+            "math",
+            "number theory"
+        ],
+        "difficulty": "1500"
+    },
+    {
+        "title": "Two Arrays",
+        "desc": "<div><p>The median of the sequence $[s_1, s_2, \\dots, s_k]$ is defined as the element that appears at position $\\lfloor \\frac{k+1}{2} \\rfloor$ when the sequence is sorted in non-decreasing order. For example, the median of the sequence $[4, 5, 6, 1, 2, 2]$ is $2$; the median of the sequence $[3, 6, 3, 4, 5]$ is $4$.</p><p>You are given two arrays $[a_1, a_2, \\dots, a_n]$ and $[b_1, b_2, \\dots, b_m]$, sorted in non-decreasing order. Both arrays have odd lengths.</p><p>In one operation, you can do the following:</p><ul> <li> choose one of the arrays and mark an <span class=\"tex-font-style-bf\">odd</span> number of elements in it; </li><li> calculate $x$ — the median of the marked elements; </li><li> remove all marked elements; </li><li> insert $x$ into any position of the array on which the operation was performed. </li></ul><p>Your task is to determine whether it is possible to make the arrays equal.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line contains one integer $t$ ($1 \\le t \\le 10^4$) — the number of test cases.</p><p>Each test case consists of three lines:</p><ul> <li> the first line contains two integers $n$ and $m$ ($1 \\le n, m \\le 3 \\cdot 10^5$); </li><li> the second line contains $n$ integers $a_1, a_2, \\dots, a_n$ ($1 \\le a_1 \\le a_2 \\le \\dots \\le a_n \\le 10^9$); </li><li> the third line contains $m$ integers $b_1, b_2, \\dots, b_m$ ($1 \\le b_1 \\le b_2 \\le \\dots \\le b_m \\le 10^9$). </li></ul><p>Additional constraints on the input:</p><ul> <li> the sum of $(n+m)$ across all test cases does not exceed $3 \\cdot 10^5$; </li><li> in every test case, $n \\bmod 2 = 1$ and $m \\bmod 2 = 1$. </li></ul></div>",
+        "tags": [
+            "*special",
+            "math"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Minesweeper",
+        "desc": "<div><p>You need to construct a field for the game \"Minesweeper\" consisting of $2$ rows and several columns. Each cell must either be empty or contain a mine. We say that two cells are <span class=\"tex-font-style-it\">neighboring</span> if they <span class=\"tex-font-style-bf\">share a side and/or a corner</span>.</p><p>The field you are constructing must satisfy the following constraints:</p><ul> <li> each empty cell must be neighboring at most one mine; </li><li> the number of empty cells that have a neighboring cell with a mine is equal to $k$; </li><li> among all suitable fields, the number of columns must be the minimum possible. </li></ul><p>Construct such a field or report that it is impossible.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line contains one integer $t$ ($1 \\le t \\le 100$) — the number of test cases.</p><p>Each test case consists of one line containing one integer $k$ ($1 \\le k \\le 100$) — the required number of empty cells which have a neighboring cell with a mine.</p></div>",
+        "tags": [
+            "*special",
+            "constructive algorithms",
+            "greedy"
+        ],
+        "difficulty": "1600"
+    },
+    {
+        "title": "Interactive Graph (Simple Version)",
+        "desc": "<div><p> </p><p><span class=\"tex-font-style-bf\">This is the simple version of the problem. The difference between the versions is that in this version, you can ask no more than $32 \\cdot (n + m)$ questions, and $n \\leq 15$. You can hack only if you solved all versions of this problem.</span> </p><p><span class=\"tex-font-style-it\">This is an interactive problem.</span> </p><p>The jury has thought of a directed acyclic graph without loops and multiple edges, which has $n$ vertices and $m$ edges.</p><p>Your task is to determine which edges are in this graph. To do this, you can ask questions of the form: what does the $k$-th path look like in the lexicographically$^{\\text{∗}}$ sorted list of all paths in the graph.</p><p>A path in the graph is a sequence of vertices $u_{1}, u_{2}, \\dots, u_{l}$, such that for any $i  \\lt  l$, there exists an edge ($u_{i}, u_{i + 1}$) in the graph.</p><p>Your task is to accomplish this by asking no more than $32 \\cdot (n + m)$ questions.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$A sequence $a$ is lexicographically smaller than a sequence $b$ if and only if one of the following holds: </p><ul> <li> $a$ is a prefix of $b$, but $a \\ne b$; or </li><li> in the first position where $a$ and $b$ differ, the sequence $a$ has a smaller element than the corresponding element in $b$. </li></ul> </div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10$). The description of the test cases follows. </p><p>Each test case consists of a single line with an integer $n$ ($1 \\le n \\le 15$) — the number of vertices in the graph.</p><p>The jury guarantees that the given graph does not contain cycles or multiple edges.</p><p>Note that $m$ is unknown to you.</p></div>",
+        "tags": [
+            "binary search",
+            "combinatorics",
+            "dfs and similar",
+            "dp",
+            "graphs",
+            "interactive"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Another Problem about Beautiful Pairs",
+        "desc": "<div><p>In the array $a$, we call a pair of indices $i$, $j$ <span class=\"tex-font-style-it\">beautiful</span> if the following condition holds:</p><ul> <li> $a_{i} \\cdot a_{j} = j - i$. </li></ul><p>Count the number of <span class=\"tex-font-style-it\">beautiful</span> pairs in the array $a$.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains a single integer $n$ ($2 \\le n \\le 2 \\cdot 10^{5}$).</p><p>The second line of each test case contains $n$ integers $a_{i}$ ($1 \\le a_{i} \\le 10^{9}$).</p><p>Additional constraints on the input: </p><ul> <li> The sum of $n$ across all test cases does not exceed $2 \\cdot 10^5$. </li></ul></div>",
+        "tags": [
+            "brute force",
+            "math",
+            "two pointers"
+        ],
+        "difficulty": "1600"
+    },
+    {
+        "title": "Idiot First Search",
+        "desc": "<div><p>There is a binary tree of $n+1$ vertices (<span class=\"tex-font-style-bf\">$n$ is odd</span>), with vertices labeled $0,1,\\ldots,n$. <span class=\"tex-font-style-bf\">At most one letter</span> can be written on each vertex of the tree, and all vertices initially have nothing written on them. The root of the tree is vertex $0$.</p><p>In the tree, vertex $0$ is the parent of vertex $1$, while all other vertices have either $2$ children or $0$ children.</p><p>Bob is lost in one vertex of the tree and wishes to escape the tree by reaching vertex $0$. This is very easy for most people with common sense. However, since Bob is an idiot, he created a new way of traversing the tree; introducing the \"Idiot First Search\".</p><p>When Bob is on vertex $v$ ($1 \\le v \\le n$), Bob's movement is determined as follows:</p><ul> <li> If vertex $v$ is a leaf, Bob <span class=\"tex-font-style-bf\">always</span> moves to the parent of $v$; otherwise, check the next few conditions. </li><li> If nothing is written on vertex $v$, Bob writes '<span class=\"tex-font-style-tt\">L</span>' on vertex $v$ and moves to the left child of $v$; </li><li> If '<span class=\"tex-font-style-tt\">L</span>' is written on vertex $v$, Bob <span class=\"tex-font-style-bf\">overwrites it</span> to '<span class=\"tex-font-style-tt\">R</span>' and moves to the right child of $v$; </li><li> If '<span class=\"tex-font-style-tt\">R</span>' is written on vertex $v$, Bob <span class=\"tex-font-style-bf\">erases it</span> and moves to the parent of $v$. </li></ul><p>It takes exactly $1$ second for Bob to move to an adjacent vertex, so Bob will take exactly $x$ seconds to perform $x$ moves.</p><p>It has been shown that regardless of which vertex Bob starts on, Bob can reach vertex $0$ in a finite (though possibly inexplicably large) amount of time. We don't know who proved it; surely it can't be Bob, but it is definitely proven.</p><p>For each vertex $k=1,2,\\ldots,n$, please determine the total time it takes to reach vertex $0$ if Bob started on vertex $k$, in seconds. As the values may be huge, you are only asked to compute them modulo $10^9+7$.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains a single integer $n$ ($1 \\le n \\le 300\\,001$, <span class=\"tex-font-style-bf\">$n$ is odd</span>).</p><p>Each of the next $n$ lines contains two integers $l_i$ and $r_i$ denoting the children of vertex $i$ ($0 \\le l_i,r_i \\le n$).</p><p>For each vertex, $l_i=r_i=0$ is given if the vertex has no children. Otherwise, $l_i$ and $r_i$ are the left and right children of vertex $i$.</p><p>It is guaranteed that the input defines a valid binary tree satisfying the conditions given in the statement.</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $300\\,001$.</p></div>",
+        "tags": [
+            "dfs and similar",
+            "dp",
+            "trees"
+        ],
+        "difficulty": "1500"
+    },
+    {
+        "title": "Table Cut",
+        "desc": "<div><p>Given a table of size $n \\times m$, where each cell contains either $0$ or $1$. The task is to divide it into two parts with a cut that goes from the top left corner to the bottom right corner. The cut lines can only go right or down.</p><p>Let $a$ be the number of ones in one part of the table after the cut, and $b$ be the number of ones in the other part of the table. The goal is to maximize the value of $a \\cdot b$.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains two integers $n$ and $m$ ($1 \\leq n, m \\leq 3 \\cdot 10^{5}$, $2 \\leq n \\cdot m \\leq 3 \\cdot 10^{5}$) — the number of rows and columns in the table, respectively.</p><p>Each of the following $n$ lines contains $m$ integers, where the $j$-th number in the $i$-th line corresponds to the value $a_{i, j}$ ($0 \\leq a_{i, j} \\leq 1$).</p><p>It is guaranteed that the sum of $n \\cdot m$ across all test cases does not exceed $3 \\cdot 10^{5}$.</p></div>",
+        "tags": [
+            "constructive algorithms",
+            "greedy",
+            "implementation"
+        ],
+        "difficulty": "1600"
+    },
+    {
+        "title": "Pizza Delivery",
+        "desc": "<div><p>Courier YF has earned the title of the best pizza delivery person GR. The manager does not like him, so he decided to give him a very difficult task. The manager provided him with $n$ coordinates of houses $(x_i, y_i)$ where he needs to deliver the pizza. He will deliver the pizza in the following way:</p><ul> <li> GR pizza is prepared at the point ($Ax, Ay$) and YF starts the delivery from this point. </li><li> To deliver the pizza, he can move from the point ($x, y$) to <span class=\"tex-font-style-bf\">three</span> points ($x+1, y$), ($x, y+1$), ($x, y-1$). </li><li> After he has delivered all the pizzas, he returns home to the point ($Bx, By$). </li></ul> <p>Each move takes him exactly one second, and handing over the pizza to the customer takes $0$ seconds. The manager wants the delivery to be as fast as possible. You need to find the minimum delivery time for all GR pizzas. It is guaranteed that delivery is always possible.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test consists of several test cases. The first line contains one integer $t$ ($1 \\le t \\le 10^4$) — the number of test cases. The description of the test cases follows.</p><p>The first line of each test case contains five integers $n$, $Ax$, $Ay$, $Bx$, $By$ ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le Ax, Ay, Bx, By \\le 10^9$) — the number of houses for delivery, as well as the coordinates of the start and end points.</p><p>The second line of each test case contains $n$ integers $x_1, x_2, \\dots, x_n$ ($Ax \\lt x_i \\lt Bx$).</p><p>The third line of each test case contains $n$ integers $y_1, y_2, \\dots, y_n$ ($1 \\le y_i \\le 10^9$).</p><p>It is guaranteed that the sum of the values of $n$ across all test cases does not exceed $2 \\cdot 10^5$.</p></div>",
+        "tags": [
+            "dp",
+            "greedy"
+        ],
+        "difficulty": "1600"
+    },
+    {
+        "title": "Cost of Tree",
+        "desc": "<div><p>For a tree $T$ with root $r$, where each node $u$ has a value $a_u$ associated with it, the cost of the tree defined as:</p><p>$$\\sum_{u\\in T} (a_u \\cdot d(r,u))$$</p><p>Here, this sum is taken over all nodes $u$ in the tree $T$, and $d(r,u)$ denotes the number of edges on the shortest path from node $r$ to node $u$ on a tree.</p><p>You are given a tree consisting of $n$ nodes, rooted at node $1$. Each node $i$ has a value $a_i$ assigned to it. For each $r$ from $1$ to $n$, please solve the following problem independently:</p><p>Consider the subtree of node $r$ with respect to node $1$. Formally, the subtree of node $r$ is the tree consisting of all nodes $u$ such that the shortest path from $1$ to $u$ contains $r$. </p><p>Find the maximum cost of the subtree after performing <span class=\"tex-font-style-bf\">at most one</span> operation of the following type on the subtree:</p><ul> <li> Choose any node $u$ ($u \\neq r$). Remove the edge from $u$ to the parent of node $u$$^{\\text{∗}}$. Then, add an edge from $u$ to any node $v$ that is still reachable from $r$. It can be shown that after this operation, the graph remains a tree. </li></ul> As an example, below shows an example of an operation with $r=1$,$u=5$, and $v=4$. <center> <img class=\"tex-graphics\" src=\"https://espresso.codeforces.com/08cbc8b0340fa37c3036d5842d029b6d770d5775.png\" style=\"max-width: 100.0%;max-height: 100.0%;\"/> </center><div class=\"statement-footnote\"><p>$^{\\text{∗}}$Formally, remove the edge from $u$ to $p$, where $p$ is the unique node satisfying $d(u,p)=1$ and $d(u,r)=d(p,r)+1$</p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each testcase contains a single integer $n$ ($1 \\le n \\le 2 \\cdot 10^5$) — the count of nodes in the tree.</p><p>The second line of each testcase contains $n$ integers $a_1, a_2, \\ldots, a_n$ ($1 \\le a_i \\le 2 \\cdot 10^5$).</p><p>Then $n − 1$ lines follow, the $i$-th line containing two integers $u$ and $v$ ($1 \\le u, v \\le n$) — the two nodes that the $i$-th edge connects. </p><p>It is guaranteed that the given edges form a tree.</p><p>It is guaranteed that the sum of $n$ does not exceed $2 \\cdot 10^5$ over all test cases.</p></div>",
+        "tags": [
+            "dp",
+            "greedy",
+            "trees"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Sub-RBS (Hard Version)",
+        "desc": "<div><p> </p><p><span class=\"tex-font-style-bf\">This is the hard version of the problem. The difference between the versions is that in this version, you need to find the sum of scores over all subsequences of $s$; $s$ is not necessarily a <span class=\"tex-font-style-it\">regular bracket sequence</span>, and the constraints on $n$ are lower</span>.</p><p>We say that a bracket sequence $a$ is <span class=\"tex-font-style-bf\">better</span> than a bracket sequence $b$ if one of the following holds: </p><ul> <li> $b$ is a prefix of $a$, but $a \\ne b$; or </li><li> let $i$ be the first position (if it exists) where $a_i \\neq b_i$, then $\\color{red}{a_i = \\texttt{(}}$ and $\\color{red}{b_i = \\texttt{)}}$. </li></ul><p>For an arbitrary bracket sequence $t$, we define its <span class=\"tex-font-style-bf\">score</span> in the following way:</p><ul> <li> If $t$ is <span class=\"tex-font-style-bf\">not</span> a <span class=\"tex-font-style-it\">regular bracket sequence</span>$^{\\text{∗}}$, the score is $0$. </li><li> If there exists a regular bracket subsequence $^{\\text{†}}$ $r$ of $t$ such that $r$ is <span class=\"tex-font-style-bf\">better</span> than $t$, then the score is equal to the maximum value of $|r|$ over all such subsequences $r$. </li><li> Otherwise, the score is $0$. </li></ul><p>In other words, the score of $t$ is the length of the longest regular bracket subsequence of $t$ which is better than $t$. If $t$ is not a regular bracket sequence, or if no regular subsequence better than $t$ exists, the score is $0$.</p><p>You are given a bracket sequence $s$ of length $n$. Find the sum of the scores of all non-empty subsequences of $s$ modulo $998\\,244\\,353$.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$A <span class=\"tex-font-style-it\">regular bracket sequence</span> is a bracket sequence that can be transformed into a correct arithmetic expression by inserting the characters $\\texttt{1}$ and $\\texttt{+}$ between the original characters of the sequence. For example:</p><ul> <li> bracket sequences $\\texttt{()()}$ and $\\texttt{(())}$ are regular (the resulting expressions are $\\texttt{(1)+(1)}$ and $\\texttt{((1+1)+1)}$); </li><li> bracket sequences $\\texttt{)(}$, $\\texttt{(}$, and $\\texttt{)}$ are not. </li></ul><p>$^{\\text{†}}$A sequence $a$ is a subsequence of a sequence $b$ if $a$ can be obtained from $b$ by the deletion of several (possibly, zero or all) element from arbitrary positions. </p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 30$). The description of the test cases follows. </p><p>The first line of each test case contains a single integer $n$ ($1 \\le n \\le 100$) — the length of the string $s$.</p><p>The second line of each test case contains a sequence $s$ of length $n$ consisting only of characters $\\texttt{(}$ and $\\texttt{)}$.</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $100$.</p></div>",
+        "tags": [
+            "dp",
+            "games",
+            "implementation",
+            "strings"
+        ],
+        "difficulty": "1900"
+    },
+    {
+        "title": "Little String (Easy Version)",
+        "desc": "<div><p> </p><p><span class=\"tex-font-style-bf\">This is the <span class=\"tex-font-style-it\">easy</span> version of the problem. The difference between the versions is that in this version, it is guaranteed that the string $s$ does not contain the character <span class=\"tex-font-style-tt\">?</span>.</span></p><p>For the string $w_1w_2 \\ldots w_n$, consisting of characters <span class=\"tex-font-style-tt\">0</span> and <span class=\"tex-font-style-tt\">1</span>, we define $f(w)$ as the number of permutations $p_1, p_2, \\ldots, p_n$ of the array $[0, 1, \\ldots, n-1]$, such that for all $i$ from $1$ to $n$ the following holds:</p><ul> <li> if $w_i = \\texttt{1}$, then there exist such $1 \\leq l \\leq r \\leq n$ that $\\operatorname{mex}([p_l, p_{l+1}, \\ldots, p_r]) = i$;$^{\\text{∗}}$<p> </p></li><li> if $w_i = \\texttt{0}$, then there do not exist such $1 \\leq l \\leq r \\leq n$ that $\\operatorname{mex}([p_l, p_{l+1}, \\ldots, p_r]) = i$. </li></ul><p>Given a string $s_1s_2 \\ldots s_n$, consisting of characters <span class=\"tex-font-style-tt\">0</span> and <span class=\"tex-font-style-tt\">1</span>, and a positive integer $c$. <span class=\"tex-font-style-bf\">Note that in this version of the problem, the string $s$ doesn't contain <span class=\"tex-font-style-tt\">?</span></span>. Consider all strings $w$ that can be obtained from $s$ by replacing all characters <span class=\"tex-font-style-tt\">?</span> with characters <span class=\"tex-font-style-tt\">0</span> and <span class=\"tex-font-style-tt\">1</span>. Find the smallest value of $f(w)$ among all such strings $w$ that is not divisible by $c$, or determine that such a string $w$ does not exist. Since the answer may be large, find it modulo $10^9+7$.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$The minimum excluded (MEX) of a collection of integers $c_1, c_2, \\ldots, c_k$ is defined as the smallest non-negative integer $x$ which does not occur in the collection $c$. </p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains two integers $n$ and $c$ ($3 \\leq n \\leq 2 \\cdot 10^5$, $1 \\leq c \\leq 10^9$) — the length of the string and the number that limits the value of the function.</p><p>The second line of each test case contains a string of length $n$, consisting of characters <span class=\"tex-font-style-tt\">0</span> and <span class=\"tex-font-style-tt\">1</span> — the string $s$.</p><p>It is guaranteed that the sum of $n$ across all test cases does not exceed $2 \\cdot 10^5$.</p></div>",
+        "tags": [
+            "combinatorics",
+            "dp",
+            "greedy",
+            "math",
+            "number theory"
+        ],
+        "difficulty": "1900"
+    },
+    {
+        "title": "XOR-convenience (Hard Version)",
+        "desc": "<div><p> </p><p><span class=\"tex-font-style-bf\">This is the <span class=\"tex-font-style-it\">hard</span> version of the problem. The difference between the versions is that in this version, $1 \\le i \\le n-1$. Note that a correct solution for the <span class=\"tex-font-style-it\">hard</span> version is not necessarily a correct solution for the <span class=\"tex-font-style-it\">easy</span> version.</span></p><p>Given a positive integer $n$. Find some permutation$^{\\text{∗}}$ $p$ of length $n$ such that for every $i$ ($\\style{color:red}{1 \\le i \\le n-1}$) there exists $j$ ($\\style{color:red}{i \\le j \\le n}$) such that $p_i = p_j \\oplus i$ $^{\\text{†}}$, or determine that it does not exist.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$A permutation of length $n$ is an array consisting of $n$ distinct integers from $1$ to $n$ in arbitrary order. For example, $[2,3,1,5,4]$ is a permutation, but $[1,2,2]$ is not a permutation ($2$ appears twice in the array), and $[1,3,4]$ is also not a permutation ($n=3$ but there is $4$ in the array). </p><p>$^{\\text{†}}$$\\oplus$ denotes the <a href=\"https://en.wikipedia.org/wiki/Bitwise_operation#XOR\">bitwise XOR operation</a>. </p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The only line of each test case contains one positive integer $n$ ($3 \\leq n \\leq 2 \\cdot 10^5$) — the length of the permutation.</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $2\\cdot 10^5$.</p></div>",
+        "tags": [
+            "bitmasks",
+            "constructive algorithms",
+            "math"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Shortest Statement Ever",
+        "desc": "<div><p> </p><p>You are given two non-negative integers $x$, $y$. Find two non-negative integers $p$ and $q$ such that $p\\;\\&amp;\\;q=0$, and $|x-p|+|y-q|$ is minimized. Here, $\\&amp;$ denotes the <a href=\"https://en.wikipedia.org/wiki/Bitwise_operation#AND\">bitwise AND operation</a>. </p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The only line of each test case contains two non-negative integers $x$ and $y$ ($0 \\le x,y  \\lt  2^{30}$).</p></div>",
+        "tags": [
+            "bitmasks",
+            "constructive algorithms",
+            "dp",
+            "greedy"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Mixing MEXes",
+        "desc": "<div><p>You are given $n$ <span class=\"tex-font-style-bf\">arrays</span> $a_1, a_2, \\ldots, a_n$. </p><p>The following operation is performed exactly once: </p><ul> <li> Choose any array among $a_1, a_2, \\ldots, a_n$. Suppose you've chosen array $a_i$ ($1 \\leq i \\leq n$). </li><li> Choose any element in array $a_i$. Suppose you've chosen the $j$-th element of $a_i$, denoted by $a_{i,j}$ ($1 \\leq j \\leq |a_i|$, where $|a_i|$ denotes the length of array $a_i$). </li><li> Choose any other array among $a_1, a_2, \\ldots a_n$ <span class=\"tex-font-style-bf\">that is not $a_i$</span>. Suppose you've chosen $a_k$ ($1 \\leq k \\leq n, k \\neq i$). </li><li> Add $a_{i,j}$ to the back of array $a_k$. Then, remove $a_{i,j}$ from $a_i$. </li><li> The value of this operation $(i,j,k)$ is defined as the sum of each array's $\\operatorname{MEX}$ after the operation is performed. More formally, the value of an operation after the operation is performed is $\\sum_{i=1} ^{n} \\operatorname{MEX}(a_i)$. </li></ul><p>Evaluate the sum of the values of all possible distinct independent operations. Two operations are distinct if the ordered triple of integers $(i,j,k)$ is different.</p><p>$\\operatorname{MEX}(a)$ is defined as the smallest non-negative integer that is not present in the array. For example, $\\operatorname{MEX}([1, 2, 0, 5])$ is $3$, and $\\operatorname{MEX}([1, 2, 4, 9])$ is $0$.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line of the input contains a single integer $t$ ($1 \\leq t \\leq 10^4$) — the number of test cases.</p><p>The first line of each test case contains a single integer $n$ ($2 \\le n \\le 2 \\cdot 10^5$) — the number of arrays.</p><p>The next $n$ lines start with $l_i$ ($1 \\le l_i \\le 10^5$) — the length of the $i$th array — then contain $l_i$ integers $a_1, a_2, \\ldots, a_{l_i}$ ($0 \\le a_{i_j} \\le 10^6$) — the array $a_i$.</p><p>It is guaranteed that the sum of $l_i$ over all test cases does not exceed $2 \\cdot 10^5$.</p></div>",
+        "tags": [
+            "data structures",
+            "implementation",
+            "math"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "BattleCows",
+        "desc": "<div><p>Farmer John is sending a cow to compete in the International Bovine Olympiad, but he's too lazy to write problems for a contest, so he does the next most reasonable thing: a fighting tournament!</p><p>Farmer John has $2^n$ cows standing in a line, with the $i$-th cow having a skill level of $a_i$. Each cow starts in a stack containing only itself, and the skill level of the stack is equal to the XOR-sum$^{\\text{∗}}$ of the skill levels of all the cows in it. For example, if the stack consists of cows $1, 3, 9$ from bottom to top, then the skill level of the stack is $1 \\oplus 3 \\oplus 9 = 11$.</p><p>The following process repeats until there is only one stack.</p><ul> <li> Every stack in an odd position ($1$st, $3$rd, etc.) starts a fight with the stack to its right. For example, the $1$st stack will fight with the $2$nd stack, the $3$rd stack will fight with the $4$th stack, etc. </li><li> The stack with the higher skill level will win the match, with the left-most stack winning in case of a tie. </li><li> The winning stack will jump on top of the losing stack and shift itself over such that there are no gaps left by the defeated stacks. </li></ul><p>In order to make this more exciting, Farmer John created $q$ potions, such that the $i$-th potion sets the skill level of the cow who drinks it to $c_i$. Farmer John wants to test his potions on the cows, and so he gives the $i$-th potion to cow $b_i$ and then runs the tournament. For each trial, Farmer John wants to know how many cows are above the cow that was given the potion in the final stack. </p><p>Farmer John's potions wear off quickly, so when the tournament ends, the cow that was given the potion will <span class=\"tex-font-style-bf\">have its skill level return to what it originally was</span>. In other words, all queries are independent.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$The XOR-sum of an array $x_1, x_2, \\ldots, x_y$ is equal to $x_1 \\oplus x_2 \\oplus x_3 \\ldots x_{y-1} \\oplus x_y$ where $\\oplus$ denotes the <a href=\"https://en.wikipedia.org/wiki/Bitwise_operation#XOR\">bitwise XOR operation</a>.</p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line of the input contains a single integer $t$ ($1 \\leq t \\leq 10^4$) — the number of test cases.</p><p>The first line of each test case contains two integers $n$ and $q$ ($1 \\le n \\le 18$, $1 \\le q \\le 2 \\cdot 10^5$) — where $2^n$ is equal to the number of cows in the tournament and $q$ is the number of potions.</p><p>The second line contains $2^n$ integers $a_1, a_2, \\ldots, a_{2^n}$ ($1 \\le a_i \\le 2^{30}$) — the skill levels of the cows.</p><p>The next $q$ lines contain two integers $b_i$ and $c_i$ ($1 \\le b_i \\le 2^n$, $1 \\le c_i \\le 2^{30}$) — the index of the cow that is given the potion and the new skill level of the cow. </p><p>It is guaranteed that the sum of $2^n$ over all test cases does not exceed $2^{18} = 262144$ and that the sum of $q$ over all test cases does not exceed $2 \\cdot 10^5$.</p></div>",
+        "tags": [
+            "data structures",
+            "divide and conquer",
+            "implementation"
+        ],
+        "difficulty": "1700"
+    },
+    {
+        "title": "The Robotic Rush",
+        "desc": "<div><p>There exists an infinitely long number line.</p><p>On the number line, there are $n$ robots and $m$ spikes, each located at a specific point on the number line. The $i$-th robot is located at position $a_i$, and the $i$-th spike is located at position $b_i$. If a robot touches a spike, it dies.</p><p>$k$ instructions are transmitted to the robots, with each instruction being to either move left by one unit or to move right by one unit.</p><p>For each value $i$ ($1 \\leq i \\leq k$), output how many robots are still alive after the first $i$ instructions have been processed. </p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line of the input contains a single integer $t$ ($1 \\leq t \\leq 10^4$) — the number of test cases.</p><p>The first line of each test case contains three integers $n, m, k$ ($1 \\le n, m, k \\le 2 \\cdot 10^5$) — the number of robots, spikes, and instructions respectively.</p><p>The second line contains $n$ integers $a_1, a_2, \\ldots, a_n$ ($0 \\le a_i \\le 10^9$) — the locations of the robots. It is guaranteed that all elements of $a$ are distinct.</p><p>The third line contains $m$ integers $b_1, b_2, \\ldots, b_m$ ($0 \\le b_i \\le 10^9$) — the locations of the spikes. It is guaranteed that all elements of $b$ are distinct.</p><p>The fourth line contains a string of length $k$ — the instructions transmitted to the robots. Each character is either $\\texttt{L}$, representing an instruction to move to the left, or $\\texttt{R}$, representing an instruction to move to the right.</p><p>It is guaranteed that the sum of each of $n, m, k$ over all test cases does not exceed $2 \\cdot 10^5$.</p><p><span class=\"tex-font-style-bf\">Additional constraint</span>: it is guaranteed that there are no robots and spikes at the same position. </p></div>",
+        "tags": [
+            "binary search",
+            "greedy",
+            "implementation",
+            "two pointers"
+        ],
+        "difficulty": "1500"
+    },
+    {
+        "title": "Nastiness of Segments",
+        "desc": "<div><p>Andrey remembered that he has $n$ blocks numbered from $1$ to $n$. On the block with number $i$, there is initially an integer $a_i$ written. He arranged them in a row in increasing order of their numbers: first is the block with number $1$, then the block with number $2$, and so on, with the block with number $n$ at the end.</p><p>For a certain segment of consecutive blocks $[l, r]$ ($1 \\le l \\le r \\le n$), we call an integer $d\\ (0 \\le d \\le r-l)$ <span class=\"tex-font-style-bf\">nasty</span> if $\\min(a_l, a_{l+1}, \\ldots, a_{l+d}) = d$.</p><p>Andrey is very curious, so he wants to perform $q$ operations of one of two types:</p><ol> <li> Change the number $a_i$ written on the $i$-th block to $x$. </li><li> Determine the <span class=\"tex-font-style-bf\">nastiness</span> of the segment $[l,\\ r]\\ (1 \\le l \\le r \\le n)$. The nastiness of the segment refers to the number of nasty numbers $d\\ (0 \\le d \\le r-l)$ for the given segment. </li></ol><p>Andrey couldn't figure out how to process these queries quickly, so he turned to you for help. Help him perform the actions described above!</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line contains an integer $t$ $(1 \\le t \\le 10^4)$ — the number of test cases.</p><p>The first line of each test case contains two integers $n$ and $q$ $(1 \\le n, q \\le 2 \\cdot 10^5)$ — the number of blocks and the number of operations, respectively.</p><p>The next line contains $n$ integers $a_1, a_2, \\ldots, a_n$ $(1 \\le a_i \\le 2 \\cdot 10^5)$ — the initial numbers written on the blocks.</p><p>The following $q$ lines describe the operations to be performed.</p><p>Each line starts with an integer $idx$ $(1 \\le idx \\le 2)$ — the type of operation.</p><p>If $idx = 1$, then two integers $i$ $(1 \\le i \\le n)$ and $x$ $(1 \\le x \\le 2 \\cdot 10^5)$ follow — the description of the first type of operation.</p><p>If $idx = 2$, then two integers $l$ and $r$ $(1 \\le l \\le r \\le n)$ follow — the description of the second type of operation.</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\cdot 10^5$, and the sum of $q$ over all test cases does not exceed $2 \\cdot 10^5$.</p></div>",
+        "tags": [
+            "binary search",
+            "data structures"
+        ],
+        "difficulty": "1900"
+    },
+    {
+        "title": "Cherry Tree",
+        "desc": "<div><p>You are given a rooted tree with $n$ vertices$^{\\text{∗}}$. The vertices of the tree are numbered with integers from $1$ to $n$. The root of the tree is vertex number $1$.</p><p>In each leaf$^{\\text{†}}$ of the tree, there grows one cherry. You want to collect all the cherries, and to do this, you perform the following action several times:</p><p>You choose any vertex of the tree $v$ (including the root or a leaf) and \"shake\" it. After that, cherries fall from all the leaves that are descendants$^{\\text{‡}}$ of vertex $v$ (if vertex $v$ itself is a leaf, then a cherry falls from it). If cherries have already fallen from any leaf before, the tree will break, so such a situation must be avoided.</p><p>According to an ancient legend of the cherry orchard, the number of vertices you shake should be a multiple of three.</p><p>Is it possible to collect all the cherries in this way?</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$A tree with $n$ vertices is an undirected connected graph with $n$ vertices and $n - 1$ edges. A rooted tree is a tree in which one of the vertices is special and is called the root.</p><p>$^{\\text{†}}$A leaf is a vertex that has no descendants.</p><p>$^{\\text{‡}}$The descendants of vertex $v$ are all vertices $u \\neq v$ such that on the shortest path from the root to $u$, vertex $v$ is encountered.</p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test consists of several test cases. The first line contains a single integer $t$ $(1 \\le t \\le 10^4)$ — the number of test cases. The following lines describe the test cases.</p><p>The first line of each test case contains a single integer $n$ ($2 \\leq n \\leq 2 \\cdot 10^5$).</p><p>The next $n - 1$ lines of each test case contain two integers $u$ and $v$ ($1 \\leq u, v \\leq n, u \\neq v$) — the vertices connected by the next edge of the tree.</p><p>It is guaranteed that the graph in each data set is a tree.</p><p>It is guaranteed that the sum of $n$ across all input data sets does not exceed $2 \\cdot 10^5$.</p></div>",
+        "tags": [
+            "dfs and similar",
+            "dp",
+            "graphs",
+            "trees"
+        ],
+        "difficulty": "1900"
+    },
+    {
+        "title": "Exquisite Array",
+        "desc": "<div><p>We call an array of numbers $k$-exquisite if it has at least two elements and any two adjacent numbers differ by at least $k$.</p><p>You are given a permutation$^{\\text{∗}}$ $p$ of length $n$. For each $k$ from $1$ to $n - 1$, find the number of $k$-exquisite subarrays$^{\\text{†}}$.</p><div class=\"statement-footnote\"><p>$^{\\text{∗}}$A permutation of length $n$ is an array that contains each integer from $1$ to $n$ exactly once, in any order.</p><p>$^{\\text{†}}$A subarray of an array is a sequence of one or more consecutive elements of the array.</p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test consists of several test cases. The first line contains a single integer $t$ $(1 \\le t \\le 25000)$ — the number of test cases. The descriptions of the test cases follow.</p><p>In the first line of each test case, an integer $n$ is given — the length of the permutation $(2 \\le n \\le 10^5)$.</p><p>In the second line of each test case, $n$ integers $p_i$ are given — the elements of the permutation $(1 \\le p_i \\le n)$. It is guaranteed that $p_i$ are distinct.</p><p>It is guaranteed that the sum of $n$ across all test cases does not exceed $2 \\cdot 10^5$.</p></div>",
+        "tags": [
+            "combinatorics",
+            "data structures",
+            "dsu",
+            "sortings"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Unfair Game",
+        "desc": "<div><p>Bob is tired of losing to Alice and, to ensure he doesn't lose again, decided to choose a game in which he is guaranteed to win. Bob has thought of a number from $1$ to $n$, where it is known that $n = 2^d$ for some non-negative integer $d$. Initially, Alice <span class=\"tex-font-style-bf\">knows</span> whether the chosen number is even or not. </p><p>In one move, Alice can either halve the number or subtract $1$. Alice can only halve the number if the current number is even. Only Alice takes turns. </p><p>After her move, Alice receives a response from Bob: either $-1$, which means the number has become $0$ and Alice has won, or a non-negative integer $x$. If we denote the current number as $a$, then for $x$ the following conditions hold simultaneously:</p><ol> <li> $a$ is divisible by $2^x$. </li><li> $a$ is not divisible by $2^{x+1}$. </li></ol><p>For example, if $a=5$, then $x=0$, since $5$ is divisible by $2^0=1$ and not divisible by $2^1=2$, and if $a=12$, then $x=2$, since $12$ is divisible by $2^2=4$ and not divisible by $2^3=8$.</p><p>It can be shown that for any integer $a  \\gt  0$, there exists a unique such $x$.</p><p>Bob is still afraid that Alice will win, so the game will have no more than $k$ moves. Additionally, Bob wants to maximize his chances of winning, so he wants to play as many games as possible. Given $n$ and $k$, calculate the number of initial numbers from $1$ to $n$ such that Alice, playing optimally, cannot win in no more than $k$ moves.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line contains an integer $t$ $(1 \\le t \\le 10^4)$ — the number of test cases.</p><p>The only line of each test case contains $2$ integers $n$ and $k$ $(1 \\le n, k \\le 10^9)$ — the limit on the chosen number and the maximum number of Alice's moves, respectively. It is guaranteed that $n = 2^d$ for some non-negative integer $d$.</p></div>",
+        "tags": [
+            "combinatorics",
+            "dp",
+            "math"
+        ],
+        "difficulty": "1600"
+    },
+    {
+        "title": "Tree Coloring (Easy Version)",
+        "desc": "<div><p> </p><p><span class=\"tex-font-style-bf\">This is the Easy version of the problem. The difference between the versions is that in this version, you are only required to find the minimum number of operations. You can hack only if you solved all versions of this problem.</span> </p><p>You are given a rooted tree$^{\\text{∗}}$ consisting of $n$ vertices numbered from $1$ to $n$, where the root has index $1$, and each vertex is initially white. Define $d_i$ as the distance from the root to the $i$-th vertex. You can perform the following operations any number of times: </p><ol> <li> Select a subset $S$ of white vertices such that no two nodes in $S$ are connected by an edge, or have the same distance to node $1$. Formally, $S$ should satisfy for all $x,y\\in S$ and $x\\neq y$, $d_x\\neq d_y$ and there are no edges between $x$ and $y$.</li><li> Color the vertices in $S$ black. </li></ol> Your job is to find the minimum number of operations required to color the full tree black.<div class=\"statement-footnote\"><p>$^{\\text{∗}}$A tree is a connected graph without cycles.  A rooted tree is a tree where one vertex is special and called the root. </p></div></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains a single integer $n$ ($2\\le n\\le 2\\cdot 10^5$) – the number of vertices in the tree.</p><p>The $i$-th following $n-1$ lines contain two integers $u_i$ and $v_i$ ($1\\le u_i,v_i\\le n$, $u_i\\neq v_i$) – the ends of the $i$-th edge.</p><p>It is guaranteed that the given edges form a tree.</p><p>It is guaranteed that the sum of $n$ over all test cases doesn't exceed $2\\cdot10^5$.</p></div>",
+        "tags": [
+            "constructive algorithms",
+            "dfs and similar",
+            "greedy",
+            "trees"
+        ],
+        "difficulty": "1500"
+    },
+    {
+        "title": "War Strategy",
+        "desc": "<div><p>A war has broken out! You, as the country's top general, must strategize where to place your troops.</p><p>There are $n$ bases in a line, with the $k$-th of which being the home base for your army. Initially, there is only a single soldier at base $k$. Each day, the following happens in order:</p><ul> <li> You give out an order by choosing a base $i$ ($1 \\leq i \\leq n$), and <span class=\"tex-font-style-bf\">any</span> number of soldiers inside that base (which is allowed to be $0$ or all soldiers in that base currently). Then, tell all soldiers you ordered to either move to base $i-1$ or base $i+1$. All soldiers must move in the same direction, and no soldier is allowed to move to the left of base $1$ or to the right of base $n$. </li><li> Then, a new soldier moves onto base $k$. This soldier cannot be ordered by that day's commands. </li></ul> <p>However, time is tight, and there are only $m$ days until the enemy attacks. A base is called <span class=\"tex-font-style-it\">fortified</span> if at least one soldier resides in it. Your job is to find the maximum number of fortified bases (including the home base) you can have by the end of the $m$-th day.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains three integers $n$, $m$, $k$ ($1 \\leq k \\leq n \\leq 10^5$, $1 \\leq m \\leq 10^9$) — denoting the number of bases, the number of days you have to fortify your bases, and the index of the home base.</p><p>It is guaranteed that the sum of $n$ across all test cases does not exceed $2\\cdot 10^5$. </p></div>",
+        "tags": [
+            "binary search",
+            "greedy",
+            "math",
+            "two pointers"
+        ],
+        "difficulty": "1500"
+    },
+    {
+        "title": "New Year's Gifts",
+        "desc": "<div><p>Monocarp has $n$ friends and decided to give a New Year's gift to each of them. He has also prepared $m$ boxes to place the gifts in; the beauty of the $i$-th box is $a_i$. Every box can contain at most one gift.</p><p>Monocarp wants to give a gift worth at least $y_i$ coins to the $i$-th friend. Additionally, he knows that the $i$-th friend will be happy if <span class=\"tex-font-style-bf\">at least one</span> of the following conditions holds: </p><ul> <li> the gift is in a box with beauty at least $x_i$; </li><li> the gift is worth at least $z_i$ ($z_i  \\gt  y_i$). </li></ul><p>Your task is to help Monocarp calculate the maximum possible number of friends he can make happy if he has $k$ coins. <span class=\"tex-font-style-bf\">Note that Monocarp must purchase a gift for each friend, and the gift may not necessarily come in a box</span>.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line contains a single integer $t$ ($1 \\le t \\le 10^4$) — the number of test cases.</p><p>The first line of each test case contains three integers $n$, $m$ and $k$ ($1 \\le n, m \\le 2 \\cdot 10^5$; $1 \\le k \\le 10^{15}$).</p><p>The second line contains $m$ integers $a_1, a_2, \\dots, a_m$ ($1 \\le a_i \\le m$).</p><p>Then $n$ lines follow; the $i$-th of them contains three integers $x_i$, $y_i$ and $z_i$ ($1 \\le x_i \\le m$; $1 \\le y_i  \\lt  z_i \\le 10^9$).</p><p>Additional constraints on the input: </p><ul> <li> $\\sum\\limits_{i=1}^{n} y_i \\le k$. </li><li> the sum of $n$ over all test cases doesn't exceed $2 \\cdot 10^5$; </li><li> the sum of $m$ over all test cases doesn't exceed $2 \\cdot 10^5$; </li></ul></div>",
+        "tags": [
+            "binary search",
+            "data structures",
+            "greedy",
+            "sortings",
+            "two pointers"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Christmas Tree Decoration",
+        "desc": "<div><p>A group of $n$ people decided to decorate the Christmas tree. They have $(n+1)$ boxes of decorations, numbered from $0$ to $n$. Initially, the $i$-th box contains $a_i$ decorations.</p><p>We say that a permutation $p$ of size $n$ (an array of size $n$ where each number from $1$ to $n$ appears exactly once) is <span class=\"tex-font-style-bf\">fair</span> if it is possible to hang all the decorations on the tree using the following process: </p><ul> <li> person $p_1$ takes a decoration either from box $0$ or from box $p_1$, and hangs it on the tree; </li><li> person $p_2$ takes a decoration either from box $0$ or from box $p_2$, and hangs it on the tree; </li><li> and so on; </li><li> after person $p_n$, person $p_1$ follows, and the process repeats until all the decoration are on the tree. </li></ul><p>During this process, there should never be a situation where person $i$ needs to hang a decoration, but both box $0$ and box $i$ are empty. If such a situation cannot be avoided, the permutation is not fair. However, if the people can choose from which box to take a decoration during each step in such a way that this situation does not arise, then the permutation is fair.</p><p>Your task is to calculate the number of fair permutations. Since the answer may be large, output it modulo $998244353$.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line contains a single integer $t$ ($1 \\le t \\le 5000$) — the number of test cases.</p><p>The first line of each test case contains a single integer $n$ ($1 \\le n \\le 50$).</p><p>The second line contains $(n+1)$ integers $a_0, a_1, \\dots, a_n$ ($0 \\le a_i \\le 10^6$).</p></div>",
+        "tags": [
+            "combinatorics",
+            "dp",
+            "greedy",
+            "math"
+        ],
+        "difficulty": "1600"
+    },
+    {
+        "title": "Medical Parity",
+        "desc": "<div><p>Nurse Mira works in an allergy clinic. For each patient Mira tests $n$ allergens in a fixed order. The outcome of the tests is written down as a binary string $x$ of length $n$: for each allergen, 1 means a positive reaction and 0 means no reaction.</p><p>To analyze how the reactions are distributed, Mira also writes a <span class=\"tex-font-style-underline\">parity control string</span> for $x$. For a binary string $x$ of length $n$, the parity control string $y$ is defined as follows. For every position $i$ ($1 \\le i \\le n$), let $c_i$ be the number of characters equal to 1 among the first $i$ characters of $x$ (including position $i$). The parity control string $y$ is the binary string of length $n$ such that $y_i = c_i \\mod 2$ for all $i$ ($1 \\le i \\le n$). In other words, $y_i$ is 1 if $c_i$ is odd and 0 if $c_i$ is even. For example, if $x = 11101$, then $y = 10110$.</p><p>Unfortunately, when recording the data, some bits in the test result string and the parity control string may have been written incorrectly. For a given patient, Mira later finds in the system two binary strings $x'$ and $y'$ of the same length $n$. They were intended to be some true test result string $x$ and its parity control string $y$, but some bits in $x$ and $y$ might have been flipped during recording. For instance, in the previous example only the 3rd bit in $y$ could have been flipped, resulting in $x' = 11101$ and $y' = 10010$.</p><p>In one <span class=\"tex-font-style-underline\">bit flip</span>, a position in one of the two strings is chosen and the bit at this position is flipped (changing 0 to 1 or 1 to 0). Mira wants to know the minimal number of bit flips that could have happened when recording the data.</p><p>Formally, you are given two binary strings $x'$ and $y'$ of length $n$. You want to obtain two strings $x$ and $y$ of length $n$ from $x'$ and $y'$ by flipping some bits in $x'$ and $y'$, so that $y$ is a parity control string of $x$. Find the minimal possible total number of bit flips needed.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line of the input contains the number of test cases $t$. The $2t$ lines follow — two lines for each test case. The first line of each test case contains a non-empty binary string $x'$ consisting of characters 0 and 1. The second line contains a binary string $y'$ consisting of characters 0 and 1 with the same length as $x'$.</p><p>The total length of all $x'$ strings in the input does not exceed $10^6$.</p></div>",
+        "tags": [
+            "dp",
+            "strings"
+        ],
+        "difficulty": "1700"
+    },
+    {
+        "title": "Fragmented Nim",
+        "desc": "<div><p>The classical game of Nim goes as follows. There are $n$ piles of stones, and pile $i$ initially consists of $a_i$ stones. Alice and Bob take turns; Alice goes first. On their turn, a player chooses any non-empty pile and removes any positive number of stones from it. The player who takes the last stone wins.</p><p>After playing a lot of Nim, Alice and Bob decided to vary the rules a little bit. In this variation, the player whose turn it is does not choose a pile — <span class=\"tex-font-style-it\">their opponent</span> does it for them! However, the player still gets to decide the number of stones to remove from that pile.</p><p>Alice still moves first. On Alice's turn Bob chooses any non-empty pile, and then Alice removes any positive number of stones from it. Similarly, on Bob's turn Alice chooses any non-empty pile, and then Bob removes any positive number of stones from it.</p><p>For the given configuration of stones in the piles, determine who will win if both players follow the optimal strategy.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.</p><p>The first line of each test case contains a single integer $n$, denoting the number of piles ($1 \\le n \\le 2 \\cdot 10^5$).</p><p>The second line contains $n$ integers $a_1, a_2, \\ldots, a_n$, denoting the number of stones in the piles ($1 \\le a_i \\le 10^9$).</p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\cdot 10^5$.</p></div>",
+        "tags": [
+            "games"
+        ],
+        "difficulty": "1600"
+    },
+    {
+        "title": "Insolvable Disks",
+        "desc": "<div><p>You are given $n$ different integer points $x_1  \\lt  x_2  \\lt  \\ldots  \\lt  x_n$ on the X-axis of the plane. For each $1 \\le i \\le n$, you have to pick a real value $r_i  \\gt  0$ and draw a disk with radius $r_i$ and center $x_i$ such that no two disks overlap.</p><p>You want to choose values $r_i$ in such a way that the number of tangent pairs of disks is maximized, and you have to find this maximum value.</p><p>We say that two disks overlap if the area of their intersection is positive. In particular, two outer tangent disks <span class=\"tex-font-style-bf\">do not</span> overlap.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains a single integer $n$ ($1 \\le n \\le 2\\cdot10^6$) — the number of points in that test case.</p><p>The second line of each test case contains $n$ integers $x_1, x_2, \\ldots x_n$ ($0 \\le x_1  \\lt  x_2  \\lt  \\ldots  \\lt  x_n \\le 10^9$) — the coordinates of the points in that test case.</p><p>It's also guaranteed that the sum of $n$ over all test cases is at most $2\\cdot10^6$.</p></div>",
+        "tags": [
+            "data structures",
+            "dp",
+            "greedy",
+            "math"
+        ],
+        "difficulty": "1900"
+    },
+    {
+        "title": "XOR-factorization",
+        "desc": "<div><p> </p><p>Ostad thinks that the usual way of factoring numbers is too mathematical, so he invented a new notion called <span class=\"tex-font-style-it\">XOR-factorization</span>, which is more computer-science-like. For a given integer $n$, a sequence of integers $a_1, a_2, \\ldots, a_k$ with $0 \\le a_i \\le n$ for all $i$ is called a <span class=\"tex-font-style-it\">XOR-factorization</span> of $n$ if and only if $$ a_1 \\oplus a_2 \\oplus \\cdots \\oplus a_k = n, $$ where $\\oplus$ denotes the <a href=\"https://en.wikipedia.org/wiki/Bitwise_operation#XOR\">bitwise XOR operation</a>. </p><p>You are given integers $n$ and $k$. Find a <span class=\"tex-font-style-it\">XOR-factorization</span> $a_1, a_2, \\ldots, a_k$ of $n$ that maximizes the sum $a_1 + a_2 + \\cdots + a_k$.</p><p>It can be proven that under the problem conditions, a <span class=\"tex-font-style-it\">XOR-factorization</span> always exists.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>Each of the next $t$ lines contains two integers $n$ and $k$ ($1 \\le n \\le 10^9$, $1 \\le k \\le 10^5$).</p><p>It is guaranteed that the sum of $k$ over all test cases does not exceed $10^5$.</p></div>",
+        "tags": [
+            "bitmasks",
+            "constructive algorithms",
+            "dp",
+            "greedy",
+            "number theory"
+        ],
+        "difficulty": "1900"
+    },
+    {
+        "title": "Blackslex and Girls",
+        "desc": "<div><p><span class=\"tex-font-style-it\">After failing to pick up a girl using De Bruijn sequence of fixed-length bitstrings, Blackslex has turned his attention towards politics.</span></p><p>Due to his high charisma, he is now in charge of drawing borders for the $n$ voting districts of his country. In Blackslex's country, there are $x$ voters for party A and $y$ voters for party B. Using his amazing drawing skills, he can allocate voters from any party into any district of his choice. </p><p>His history with bitstrings has led him to wonder if he can allocate voters such that the winner of each district follows a certain bitstring pattern. To avoid suspicion, he must also allocate at least $p_i$ voters into each district. Tell him if it is possible!</p><p>Formally, you are given a binary string $s$ of length $n$, an array $p$ of length $n$, and two integers $x$ and $y$.</p><p>You want to determine whether there exist two arrays of nonnegative integers $a$ and $b$ of length $n$ that satisfy the following conditions:</p><ul> <li> $a_1 + a_2 + \\dots + a_n = x$ </li><li> $b_1 + b_2 + \\dots + b_n = y$ </li><li> For every $1 \\leq i \\leq n$, $a_i + b_i \\geq p_i$ </li><li> For every $1 \\leq i \\leq n$: <ul> <li> If $s_i = 0$ then $a_i  \\gt  b_i$ </li><li> If $s_i = 1$ then $b_i  \\gt  a_i$ </li></ul> </li></ul></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>The first line contains a single integer $t$ ($1 \\leq t \\leq 10^4$) — the number of test cases.</p><p>The first line of each test case contains three integers $n$, $x$, and $y$ ($1 \\leq n \\leq 2 \\cdot 10^5$, $1 \\leq x, y \\leq 10^9$).</p><p>The second line contains a binary string $s$ of length $n$.</p><p>The third line contains $n$ integers $p_1, p_2, \\dots, p_n$ ($1 \\leq p_i \\leq 10^9$).</p><p>The sum of $n$ across all test cases does not exceed $2 \\cdot 10^5$.</p></div>",
+        "tags": [
+            "constructive algorithms",
+            "geometry",
+            "math"
+        ],
+        "difficulty": "1800"
+    },
+    {
+        "title": "Xmas or Hysteria",
+        "desc": "<div><p> </p><div class=\"epigraph\"><div class=\"epigraph-text\"><span class=\"tex-font-style-it\"><a href=\"https://hearthstone.blizzard.com/en-us/cards/50071-mass-hysteria\">Mass Hysteria</a> (Hearthstone)</span></div><div class=\"epigraph-source\">$\\color{white}{\\text{You are sus}}$</div></div><p>Franklin is plotting a Christmas attack where he casts the spell <span class=\"tex-font-style-it\">Mass Hysteria</span> on a village of elves.</p><p>There are $n$ elves numbered $1$ to $n$, where elf $i$ has a health value of $h_i$ and an attack value of $a_i$. <span class=\"tex-font-style-bf\">Initially, $h_i=a_i$ for all $i$, and all $a_i$ are distinct.</span> Elf $i$ is alive if and only if its health is positive (i.e., $h_i \\gt 0$).</p><p>When Franklin casts <span class=\"tex-font-style-it\">Mass Hysteria</span>, the following process is repeated: </p><ul> <li> Choose a pair of distinct living elves $x$ and $y$ ($h_x,h_y \\gt 0$) such that elf $x$ has <span class=\"tex-font-style-bf\">not</span> attacked before. If no such pair exists, terminate the process. </li><li> Then, elf $x$ attacks elf $y$, decreasing $h_y$ by $a_x$. Additionally, due to recoil, $h_x$ is decreased by $a_y$. Note that $a_x$ and $a_y$ remain unchanged. </li></ul><p>The process will repeat until it is impossible to choose a valid pair of elves. It can be shown that <span class=\"tex-font-style-it\">Mass Hysteria</span> terminates after at most $n$ iterations.</p><p>Given an integer $m$, construct a valid sequence of attacks such that exactly $m$ elves are alive when the process ends; or determine that no such sequence exists.</p></div>",
+        "constraints": "<div class=\"input-specification\"><div class=\"section-title\">Input</div><p>Each test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows. </p><p>The first line of each test case contains two integers $n$ and $m$ ($2\\le n\\le 2\\cdot 10^5, 0\\le m\\le n$) — the number of elves in the village and the number of elves to be left alive.</p><p>The second line contains $n$ integers $a_1,a_2,\\ldots,a_n$ ($1\\le a_i\\le 10^9$) — the initial attack <span class=\"tex-font-style-bf\">and</span> health values of the elves.</p><p><span class=\"tex-font-style-bf\">It is guaranteed that all $a_i$ are distinct.</span></p><p>It is guaranteed that the sum of $n$ over all test cases does not exceed $2\\cdot 10 ^ 5$. </p></div>",
+        "tags": [
+            "constructive algorithms",
+            "greedy",
+            "implementation",
+            "math"
+        ],
+        "difficulty": "1700"
+    }
+]
